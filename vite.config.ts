@@ -8,6 +8,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'logo-white.png', 'fonts/manrope.ttf'],
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,ttf,woff,woff2,svg,webmanifest}'],
+      },
       manifest: {
         name: 'LanWash',
         short_name: 'LanWash',
