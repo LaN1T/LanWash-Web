@@ -47,7 +47,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .material-symbols-rounded { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'Material Symbols Rounded'; font-weight: 400; line-height: 1; user-select: none; }
 
 .brand { display: inline-flex; align-items: center; gap: 11px; }
-.brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #2364e4; color: #fff; font-size: 17px; font-weight: 800; letter-spacing: -.04em; }
+.brand-mark { display: block; width: 42px; height: 42px; flex-shrink: 0; object-fit: contain; }
 .brand-name { font-size: 23px; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
 
 .button { min-height: 52px; border: 0; border-radius: 999px; padding: 12px 22px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-weight: 700; transition: background .18s, transform .18s; }
@@ -89,7 +89,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .auth-page { min-height: 100dvh; background: var(--bg); }
 .auth-hero { position: relative; overflow: hidden; min-height: 280px; padding: 28px 24px 68px; border-radius: 0 0 36px 36px; background: #2364e4; color: #fff; }
 .auth-hero .brand-name { color: #fff; }
-.auth-hero .brand-mark { background: #fff; color: #2364e4; }
 .auth-hero > div { position: relative; margin-top: 38px; }
 .auth-hero h1 { max-width: 500px; font-size: 32px; }
 .auth-hero p { max-width: 470px; margin-top: 10px; color: #ffffffdf; font-size: 16px; line-height: 1.55; }

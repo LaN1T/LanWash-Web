@@ -12,6 +12,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,ttf,woff,woff2,svg,webmanifest}'],
       },
       manifest: {
+        id: '/',
         name: 'LanWash',
         short_name: 'LanWash',
         description: 'Мойки рядом, запись, бонусы и история визитов.',

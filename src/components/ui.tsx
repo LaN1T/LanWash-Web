@@ -5,7 +5,7 @@ import { LoaderCircle } from './Icon'
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <span className="brand">
-      <span className="brand-mark">LW</span>
+      <img className="brand-mark" src="/icons/icon-192.png" alt="" />
       {!compact && <span className="brand-name">LanWash.</span>}
     </span>
   )
