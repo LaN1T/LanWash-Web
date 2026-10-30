@@ -154,7 +154,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .consent { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: 12px; }
 .consent input { width: 20px; height: 20px; flex-shrink: 0; accent-color: #2364e4; }
 .consent a { color: var(--brand); text-decoration: underline; }
-.auth-server-note { margin-top: 18px; text-align: center; color: var(--muted); font-size: 12px; }
 .account-picker { display: grid; gap: 9px; }
 .account-picker p { color: var(--muted); }
 

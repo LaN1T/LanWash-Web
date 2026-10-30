@@ -103,7 +103,6 @@ export default function AuthPage() {
             {registration ? 'Создать аккаунт' : 'Войти'}
           </Button>
         </form>
-        <p className="auth-server-note">Аккаунт и записи хранятся на сервере LanWash</p>
       </section>
     </main>
   )
