@@ -168,7 +168,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 
 .map-page { position: relative; height: calc(100dvh - 78px); min-height: 480px; overflow: hidden; background: #e6ece8; }
 .map-frame { width: 100%; height: 100%; border: 0; filter: saturate(.78) contrast(.96); }
-.map-toolbar { position: absolute; z-index: 10; top: 18px; left: 14px; right: 14px; display: flex; gap: 10px; pointer-events: none; }
+.app-theme-toggle { position: fixed; z-index: 45; top: 18px; right: 16px; width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--brand); box-shadow: 0 4px 8px #17203320; }
+.map-toolbar { position: absolute; z-index: 10; top: 18px; left: 14px; right: 72px; display: flex; gap: 10px; pointer-events: none; }
 .map-toolbar > * { pointer-events: auto; }
 .map-search { flex: 1; max-width: 480px; height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-radius: 18px; background: var(--surface); box-shadow: 0 5px 20px #17203320; }
 .map-search svg { flex-shrink: 0; color: var(--muted); }
