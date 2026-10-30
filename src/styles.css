@@ -351,7 +351,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .wash-details-content { padding-inline: 16px; }
   .info-tile { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 10px; }
   .info-tile strong { font-size: 12px; }
-  .wash-bottom-bar { bottom: 78px; padding-block: 10px; border-top: 0; background: transparent; pointer-events: none; }
+  .wash-bottom-bar { bottom: calc(88px + env(safe-area-inset-bottom)); padding-block: 10px; border-top: 0; background: transparent; pointer-events: none; }
   .wash-bottom-bar .button { pointer-events: auto; box-shadow: 0 4px 8px #17203320; }
 }
 

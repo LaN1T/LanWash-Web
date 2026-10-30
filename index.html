@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#2364e4" />
+    <script>
+      ;(() => {
+        const shared = new URLSearchParams(window.location.search).get('theme')
+        if (shared === 'light' || shared === 'dark') localStorage.setItem('lanwash.theme', shared)
+        document.documentElement.dataset.theme = localStorage.getItem('lanwash.theme') || 'system'
+      })()
+    </script>
     <meta name="description" content="LanWash: мойки рядом, запись, бонусы и история визитов." />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
