@@ -5,7 +5,6 @@ import App from './App'
 import '@fontsource/material-symbols-rounded'
 import './styles.css'
 
-document.documentElement.dataset.theme = localStorage.getItem('lanwash.theme') || 'light'
 registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')!).render(

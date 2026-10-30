@@ -30,7 +30,11 @@ function escapeHtml(value: string) {
 function hideServiceLinks(root: HTMLElement) {
   const labels = new Set(['Как добраться', 'Доехать на такси', 'Создать свою карту', 'Открыть в Яндекс Картах'])
   root.querySelectorAll<HTMLElement>('a, button').forEach((element) => {
-    if (labels.has(element.textContent?.trim() ?? '')) element.style.display = 'none'
+    const label = element.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+    if (labels.has(label)) element.style.display = 'none'
+  })
+  root.querySelectorAll<HTMLElement>('[class*="gotoymap"]').forEach((element) => {
+    element.style.display = 'none'
   })
 }
 

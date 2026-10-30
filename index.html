@@ -4,21 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#2364e4" />
-    <script>
-      ;(() => {
-        const url = new URL(window.location.href)
-        const shared = url.searchParams.get('theme')
-        if (shared === 'light' || shared === 'dark') localStorage.setItem('lanwash.theme', shared)
-        document.documentElement.dataset.theme = localStorage.getItem('lanwash.theme') || 'light'
-        if (url.searchParams.has('theme')) {
-          url.searchParams.delete('theme')
-          window.history.replaceState(null, '', url.pathname + url.search + url.hash)
-        }
-      })()
-    </script>
+    <meta name="color-scheme" content="light" />
     <meta name="description" content="LanWash: мойки рядом, запись, бонусы и история визитов." />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin />
     <title>LanWash</title>
   </head>
