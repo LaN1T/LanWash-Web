@@ -6,9 +6,14 @@
     <meta name="theme-color" content="#2364e4" />
     <script>
       ;(() => {
-        const shared = new URLSearchParams(window.location.search).get('theme')
+        const url = new URL(window.location.href)
+        const shared = url.searchParams.get('theme')
         if (shared === 'light' || shared === 'dark') localStorage.setItem('lanwash.theme', shared)
-        document.documentElement.dataset.theme = localStorage.getItem('lanwash.theme') || 'system'
+        document.documentElement.dataset.theme = localStorage.getItem('lanwash.theme') || 'light'
+        if (url.searchParams.has('theme')) {
+          url.searchParams.delete('theme')
+          window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+        }
       })()
     </script>
     <meta name="description" content="LanWash: мойки рядом, запись, бонусы и история визитов." />
