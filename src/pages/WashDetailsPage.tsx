@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Clock, Droplets, Heart, MapPin, Navigation, PlusCircle, Share2, Star } from '../components/Icon'
+import { ArrowLeft, CalendarDays, Clock, Droplets, Heart, MapPin, Navigation, PlusCircle, Share2, Star } from '../components/Icon'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import type { Review, Service } from '../api/types'
@@ -114,7 +114,7 @@ export default function WashDetailsPage() {
       </main>
       <footer className="wash-bottom-bar">
         <a className="button button-secondary" href={`https://yandex.ru/maps/?rtext=~${wash.latitude},${wash.longitude}`} target="_blank" rel="noreferrer"><Navigation size={19} />Маршрут</a>
-        <Link className="button button-primary" to={`/booking/${wash.id}`}><Droplets size={19} />Записаться</Link>
+        <Link className="button button-primary" to={`/booking/${wash.id}`}><CalendarDays size={19} />Записаться</Link>
         {shared && <span className="share-toast">Ссылка готова</span>}
       </footer>
     </div>

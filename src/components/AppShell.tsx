@@ -2,7 +2,6 @@ import { CalendarDays, Map, UserRound, Wallet } from './Icon'
 import { NavLink, Outlet } from 'react-router-dom'
 import { Brand } from './ui'
 import { useAuth } from '../auth/AuthContext'
-import ThemeToggle from './ThemeToggle'
 
 const navigation = [
   { to: '/washes', label: 'Мойки', icon: Map },
@@ -29,7 +28,6 @@ export default function AppShell() {
         </NavLink>
       </aside>
       <main className="app-content"><Outlet /></main>
-      <ThemeToggle />
       <nav className="mobile-navigation" aria-label="Основная навигация">
         {navigation.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'active' : ''}>
