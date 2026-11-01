@@ -9,7 +9,6 @@ import VisitsPage from './pages/VisitsPage'
 import WalletPage from './pages/WalletPage'
 import ProfilePage from './pages/ProfilePage'
 import BookingPage from './pages/BookingPage'
-import PaymentReturnPage from './pages/PaymentReturnPage'
 
 function ProtectedApp() {
   const { status, error, refresh } = useAuth()
@@ -25,7 +24,6 @@ function ProtectedApp() {
           <Route path="/booking/:washId" element={<BookingPage />} />
           <Route path="/visits" element={<VisitsPage />} />
           <Route path="/wallet" element={<WalletPage />} />
-          <Route path="/payment/:paymentId" element={<PaymentReturnPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="*" element={<Navigate to="/washes" replace />} />
         </Route>

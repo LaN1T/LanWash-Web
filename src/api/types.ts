@@ -132,8 +132,6 @@ export type SubscriptionPlan = {
 
 export type WashNetwork = { id: string; ownerId: string; name: string; active: boolean }
 
-export type Payment = { id: string; status: 'pending' | 'succeeded' | 'canceled'; confirmationUrl: string }
-
 export type AppSnapshot = {
   users: User[]
   washes: Wash[]
