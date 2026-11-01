@@ -1,4 +1,4 @@
-import type { AppSnapshot, Appointment, AuthResponse, Payment, Review, User } from './types'
+import type { AppSnapshot, Appointment, AuthResponse, Review, User } from './types'
 
 const configuredUrl = (import.meta.env.VITE_API_URL?.trim() || '').replace(/\/+$/, '')
 let authToken: string | null = null
@@ -94,15 +94,6 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ washId, amount, photoMediaId }),
     })
-  },
-  startSubscriptionPayment(planId: string) {
-    return request<Payment>('/v1/payments', {
-      method: 'POST',
-      body: JSON.stringify({ kind: 'subscription', planId, platform: 'web' }),
-    })
-  },
-  paymentStatus(id: string) {
-    return request<Payment>(`/v1/payments/${encodeURIComponent(id)}`)
   },
   createAppointment(washId: string, carId: string, serviceIds: string[], startAt: number, bonusSpend: number) {
     return request<Appointment>('/v1/appointments', {

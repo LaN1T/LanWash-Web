@@ -3,7 +3,7 @@ import { CreditCard, Gift, Hourglass, Lock, Map, Plus, QrCode, Receipt, Send, Sp
 import QRCode from 'qrcode'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
-import type { SubscriptionPlan, WalletOperation } from '../api/types'
+import type { WalletOperation } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { Button, ErrorMessage, Field } from '../components/ui'
 import { formatDateTime, money, number } from '../utils/format'
@@ -36,7 +36,6 @@ export default function WalletPage() {
   const [photo, setPhoto] = useState<File | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [paymentId, setPaymentId] = useState('')
   const now = Date.now()
   const owners = useMemo(() => [...new Set((snapshot?.washes ?? []).map((wash) => wash.ownerId))], [snapshot])
 
@@ -60,29 +59,6 @@ export default function WalletPage() {
   const subscriptions = snapshot.subscriptions.filter((item) => item.userId === currentUser.id && item.ownerId === selectedOwner)
   const plans = snapshot.subscriptionPlans.filter((item) => item.ownerId === selectedOwner && item.active)
   const claims = snapshot.receiptClaims.filter((item) => item.userId === currentUser.id).sort((a, b) => b.createdAt - a.createdAt)
-
-  async function buy(plan: SubscriptionPlan) {
-    if (!window.confirm(`${plan.title}: ${plan.visits} моек за ${money(plan.price)}. Перейти к оплате?`)) return
-    setLoading(true)
-    setError('')
-    try {
-      const payment = await api.startSubscriptionPayment(plan.id)
-      setPaymentId(payment.id)
-      window.open(payment.confirmationUrl, '_blank', 'noopener,noreferrer')
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Не удалось начать оплату') } finally { setLoading(false) }
-  }
-
-  async function checkPayment() {
-    if (!paymentId) return
-    setLoading(true)
-    try {
-      const payment = await api.paymentStatus(paymentId)
-      if (payment.status === 'succeeded') {
-        await refresh()
-        setPaymentId('')
-      } else setError(payment.status === 'canceled' ? 'Платёж отменён' : 'Платёж ещё не подтверждён. Завершите оплату и проверьте снова.')
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Не удалось проверить платёж') } finally { setLoading(false) }
-  }
 
   async function submitReceipt(event: React.FormEvent) {
     event.preventDefault()
@@ -124,9 +100,8 @@ export default function WalletPage() {
           const total = Math.max(subscription.totalVisits, subscription.remainingVisits)
           return <article className="surface subscription-card" key={subscription.id}><div><h3>{subscription.title}</h3><span className="status-pill">до {formatDateTime(subscription.expiresAt)}</span></div><div className="visit-progress">{Array.from({ length: total }, (_, index) => <i key={index} className={index < left ? 'active' : ''} />)}</div><p>Осталось: {left} · одна мойка до {money(subscription.maxVisitTotal)}</p></article>
         })}
-        {plans.map((plan) => <article className="surface subscription-card" key={plan.id}><div><span className="service-icon brand"><CreditCard size={21} /></span><span><h3>{plan.title}</h3><p>{plan.visits} моек · до {money(plan.maxVisitTotal)} за визит · {plan.validityDays} дней</p></span><strong>{money(plan.price)}</strong></div><Button variant="secondary" loading={loading} onClick={() => buy(plan)}>Купить абонемент</Button></article>)}
+        {plans.map((plan) => <article className="surface subscription-card" key={plan.id}><div><span className="service-icon brand"><CreditCard size={21} /></span><span><h3>{plan.title}</h3><p>{plan.visits} моек · до {money(plan.maxVisitTotal)} за визит · {plan.validityDays} дней</p></span><strong>{money(plan.price)}</strong></div><p className="muted">Купить на мойке по личному QR</p></article>)}
       </div></section>}
-      {paymentId && <section className="surface payment-check"><div><strong>Оплата открыта в новой вкладке</strong><p>После завершения вернитесь сюда и проверьте статус.</p></div><Button variant="secondary" loading={loading} onClick={checkPayment}>Проверить оплату</Button></section>}
 
       <section className="section-block"><div className="section-heading"><h2>Операции</h2>{operations.length > 4 && <button className="text-action" onClick={() => setAllOperations(!allOperations)}>{allOperations ? 'Скрыть' : 'Все'}</button>}</div>
         {operations.length === 0 ? <div className="surface note-block">Операций пока нет. Кешбэк появится после подтверждённой мойки.</div> : <div className="surface group-list">{operations.slice(0, allOperations ? operations.length : 4).map((operation) => <OperationRow key={operation.id} operation={operation} washName={snapshot.washes.find((wash) => wash.id === operation.washId)?.name} />)}</div>}
