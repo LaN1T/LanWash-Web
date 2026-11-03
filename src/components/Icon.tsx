@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import * as icons from 'lucide-react'
 
 type IconProps = {
   size?: number
@@ -7,55 +7,49 @@ type IconProps = {
   'aria-label'?: string
 }
 
-function material(name: string) {
-  return function Icon({ size = 24, className = '', fill, 'aria-label': ariaLabel }: IconProps) {
-    const style: CSSProperties = {
-      width: size,
-      height: size,
-      fontSize: size,
-      fontVariationSettings: fill === 'currentColor' ? "'FILL' 1" : "'FILL' 0",
-    }
-    return <span className={`material-symbols-rounded ${className}`} style={style} aria-label={ariaLabel} aria-hidden={ariaLabel ? undefined : true}>{name}</span>
+function icon(Component: icons.LucideIcon) {
+  return function Icon({ size = 24, className = '', fill = 'none', 'aria-label': ariaLabel }: IconProps) {
+    return <Component size={size} className={className} fill={fill} strokeWidth={1.9} aria-label={ariaLabel} aria-hidden={ariaLabel ? undefined : true} />
   }
 }
 
-export const CalendarDays = material('calendar_month')
-export const MapPin = material('location_on')
-export const CreditCard = material('credit_card')
-export const Gift = material('redeem')
-export const Hourglass = material('hourglass_bottom')
-export const Lock = material('lock')
-export const Map = material('map')
-export const Plus = material('add')
-export const QrCode = material('qr_code')
-export const Receipt = material('receipt_long')
-export const Send = material('send')
-export const Sparkles = material('auto_awesome')
-export const X = material('close')
-export const ArrowLeft = material('arrow_back')
-export const Clock = material('schedule')
-export const Droplets = material('water_drop')
-export const Heart = material('favorite')
-export const Navigation = material('navigation')
-export const PlusCircle = material('add_circle_outline')
-export const Share2 = material('share')
-export const Star = material('star')
-export const Eye = material('visibility')
-export const EyeOff = material('visibility_off')
-export const Phone = material('phone')
-export const UserRound = material('person')
-export const List = material('list')
-export const Search = material('search')
-export const Car = material('directions_car')
-export const Check = material('check')
-export const LogOut = material('logout')
-export const Moon = material('dark_mode')
-export const Pencil = material('edit')
-export const Sun = material('light_mode')
-export const Trash2 = material('delete_outline')
-export const CheckCircle = material('check_circle')
-export const LoaderCircle = material('progress_activity')
-export const Crosshair = material('my_location')
-export const Download = material('download')
-export const Wallet = material('account_balance_wallet')
-export const ChevronDown = material('expand_more')
+export const CalendarDays = icon(icons.CalendarDays)
+export const MapPin = icon(icons.MapPin)
+export const CreditCard = icon(icons.CreditCard)
+export const Gift = icon(icons.Gift)
+export const Hourglass = icon(icons.Hourglass)
+export const Lock = icon(icons.Lock)
+export const Map = icon(icons.Map)
+export const Plus = icon(icons.Plus)
+export const QrCode = icon(icons.QrCode)
+export const Receipt = icon(icons.Receipt)
+export const Send = icon(icons.Send)
+export const Sparkles = icon(icons.Sparkles)
+export const X = icon(icons.X)
+export const ArrowLeft = icon(icons.ArrowLeft)
+export const Clock = icon(icons.Clock)
+export const Droplets = icon(icons.Droplets)
+export const Heart = icon(icons.Heart)
+export const Navigation = icon(icons.Navigation)
+export const PlusCircle = icon(icons.PlusCircle)
+export const Share2 = icon(icons.Share2)
+export const Star = icon(icons.Star)
+export const Eye = icon(icons.Eye)
+export const EyeOff = icon(icons.EyeOff)
+export const Phone = icon(icons.Phone)
+export const UserRound = icon(icons.UserRound)
+export const List = icon(icons.List)
+export const Search = icon(icons.Search)
+export const Car = icon(icons.Car)
+export const Check = icon(icons.Check)
+export const LogOut = icon(icons.LogOut)
+export const Moon = icon(icons.Moon)
+export const Pencil = icon(icons.Pencil)
+export const Sun = icon(icons.Sun)
+export const Trash2 = icon(icons.Trash2)
+export const CheckCircle = icon(icons.CheckCircle)
+export const LoaderCircle = icon(icons.LoaderCircle)
+export const Crosshair = icon(icons.Crosshair)
+export const Download = icon(icons.Download)
+export const Wallet = icon(icons.Wallet)
+export const ChevronDown = icon(icons.ChevronDown)

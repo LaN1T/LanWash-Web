@@ -44,7 +44,7 @@ h1 { font-size: 30px; line-height: 1.25; letter-spacing: -.02em; font-weight: 80
 h2 { font-size: 19px; line-height: 1.4; font-weight: 750; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #2364e455; outline-offset: 3px; }
 ::placeholder { color: var(--muted); opacity: 1; }
-.material-symbols-rounded { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'Material Symbols Rounded'; font-weight: 400; line-height: 1; user-select: none; }
+.lucide { flex-shrink: 0; }
 
 .brand { display: inline-flex; align-items: center; gap: 11px; }
 .brand-mark { display: block; width: 42px; height: 42px; flex-shrink: 0; object-fit: contain; }
@@ -408,7 +408,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .payment-check { align-items: stretch; flex-direction: column; }
 }
 
-.yandex-map [class*='gotoyandex'], .yandex-map [class*='gototaxi'], .yandex-map [class*='gototech'] { display: none !important; }
+.yandex-map [class*='gotoyandex'], .yandex-map [class*='gototaxi'], .yandex-map [class*='gototech'], .yandex-map [class*='gotoymap'] { display: none !important; }
 .profile-qr-row { width: 100%; text-align: left; }
 .profile-qr-row > span { display: grid; gap: 4px; }
 .profile-qr-row small { color: var(--muted); font-weight: 450; }
