@@ -5,6 +5,7 @@ import type { User } from '../api/types'
 import { phoneDigits, phoneText } from '../utils/phone'
 import { Brand, Button, ErrorMessage, Field } from '../components/ui'
 import PasswordStrength, { passwordScore } from '../components/PasswordStrength'
+import ThemeToggle from '../components/ThemeToggle'
 
 export default function AuthPage() {
   const { login, register } = useAuth()
@@ -14,6 +15,7 @@ export default function AuthPage() {
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
   const [consent, setConsent] = useState(false)
+  const [termsAccepted, setTermsAccepted] = useState(false)
   const [visible, setVisible] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -21,7 +23,7 @@ export default function AuthPage() {
 
   const score = passwordScore(password)
   const valid = phone.length === 10 && password.length > 0 &&
-    (!registration || (name.trim().length >= 2 && score === 4 && password === repeat && consent))
+    (!registration || (name.trim().length >= 2 && score === 4 && password === repeat && consent && termsAccepted))
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -56,6 +58,7 @@ export default function AuthPage() {
 
   return (
     <main className="auth-page">
+      <ThemeToggle />
       <section className="auth-hero">
         <img className="auth-watermark" src="/logo-white.png" alt="" />
         <Brand />
@@ -88,7 +91,11 @@ export default function AuthPage() {
                 error={repeat && repeat !== password ? 'Пароли не совпадают' : undefined} disabled={loading} required />
               <label className="consent">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} disabled={loading} />
-                <span>Принимаю <a href="https://lanwash.ru/terms.html" target="_blank" rel="noreferrer">пользовательское соглашение</a> и даю согласие на обработку персональных данных по <a href="https://lanwash.ru/privacy.html" target="_blank" rel="noreferrer">политике конфиденциальности</a></span>
+                <span>Даю <a href="https://lanwash.ru/consent.html" target="_blank" rel="noreferrer">согласие на обработку персональных данных</a></span>
+              </label>
+              <label className="consent">
+                <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} disabled={loading} />
+                <span>Принимаю <a href="https://lanwash.ru/terms.html" target="_blank" rel="noreferrer">пользовательское соглашение</a></span>
               </label>
             </>
           )}

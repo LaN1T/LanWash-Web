@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Car, Check, Lock, LogOut, Pencil, Plus, QrCode, Trash2, UserRound } from '../components/Icon'
+import { useEffect, useState } from 'react'
+import { Car, Check, Lock, LogOut, Moon, Pencil, Plus, QrCode, Sun, Trash2, UserRound } from '../components/Icon'
 import { useAuth } from '../auth/AuthContext'
 import { api } from '../api/client'
 import { Button, EmptyState, ErrorMessage, Field } from '../components/ui'
@@ -8,9 +8,11 @@ import { phoneDigits, phoneText } from '../utils/phone'
 import PasswordStrength, { passwordScore } from '../components/PasswordStrength'
 import CarForm from '../components/CarForm'
 import QrDialog from '../components/QrDialog'
+import { setThemeMode, themePreference, type ThemeMode } from '../utils/theme'
 
 export default function ProfilePage() {
   const { currentUser, snapshot, logout, refresh } = useAuth()
+  const [theme, setTheme] = useState<ThemeMode>(themePreference)
   const [loading, setLoading] = useState(false)
   const [editing, setEditing] = useState(false)
   const [showQr, setShowQr] = useState(false)
@@ -24,6 +26,15 @@ export default function ProfilePage() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const cars = snapshot?.cars.filter((car) => car.userId === currentUser?.id) ?? []
+
+  useEffect(() => {
+    setThemeMode(theme)
+    if (theme !== 'system') return
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const update = () => setThemeMode('system')
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [theme])
 
   async function perform(action: () => Promise<unknown>, success: string) {
     setLoading(true)
@@ -70,6 +81,7 @@ export default function ProfilePage() {
       </section>
 
       <section className="section-block"><h2>Безопасность</h2><div className="surface group-list"><button className="settings-row" onClick={() => setShowPasswordForm(!showPasswordForm)}><Lock size={21} /><span>Сменить пароль</span></button>{showPasswordForm && <form className="profile-form inset-form" onSubmit={async (event) => { event.preventDefault(); if (await perform(() => api.changePassword(currentPassword, newPassword), 'Пароль обновлён')) { setShowPasswordForm(false); setCurrentPassword(''); setNewPassword(''); setRepeatPassword('') } }}><Field label="Текущий пароль" name="currentPassword" type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} autoComplete="current-password" required /><Field label="Новый пароль" name="newPassword" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} autoComplete="new-password" required /><PasswordStrength password={newPassword} /><Field label="Повторите пароль" name="repeatPassword" type="password" value={repeatPassword} onChange={(event) => setRepeatPassword(event.target.value)} autoComplete="new-password" error={repeatPassword && repeatPassword !== newPassword ? 'Пароли не совпадают' : undefined} required /><Button type="submit" loading={loading} disabled={!currentPassword || passwordScore(newPassword) !== 4 || newPassword !== repeatPassword}>Сменить пароль</Button></form>}</div></section>
+      <section className="section-block"><h2>Тема</h2><div className="segmented theme-picker"><button className={theme === 'light' ? 'active' : ''} onClick={() => setTheme('light')}><Sun size={18} />Светлая</button><button className={theme === 'system' ? 'active' : ''} onClick={() => setTheme('system')}>Как на устройстве</button><button className={theme === 'dark' ? 'active' : ''} onClick={() => setTheme('dark')}><Moon size={18} />Тёмная</button></div></section>
       <Button variant="danger" loading={loading} onClick={async () => { setLoading(true); try { await logout() } finally { setLoading(false) } }}><LogOut size={19} />Выйти из аккаунта</Button>
       {showQr && currentUser && <QrDialog userId={currentUser.id} name={currentUser.name} onClose={() => setShowQr(false)} />}
     </div>

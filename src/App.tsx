@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import AppShell from './components/AppShell'
 import { Brand, ErrorMessage } from './components/ui'
@@ -9,6 +10,22 @@ import VisitsPage from './pages/VisitsPage'
 import WalletPage from './pages/WalletPage'
 import ProfilePage from './pages/ProfilePage'
 import BookingPage from './pages/BookingPage'
+import CookieNotice from './components/CookieNotice'
+
+function ThemeUrlCleanup() {
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    if (!params.has('theme')) return
+    params.delete('theme')
+    const search = params.toString()
+    navigate({ pathname: location.pathname, search: search ? `?${search}` : '', hash: location.hash }, { replace: true })
+  }, [location, navigate])
+
+  return null
+}
 
 function ProtectedApp() {
   const { status, error, refresh } = useAuth()
@@ -33,5 +50,5 @@ function ProtectedApp() {
 }
 
 export default function App() {
-  return <BrowserRouter><AuthProvider><ProtectedApp /></AuthProvider></BrowserRouter>
+  return <BrowserRouter><ThemeUrlCleanup /><AuthProvider><ProtectedApp /></AuthProvider><CookieNotice /></BrowserRouter>
 }

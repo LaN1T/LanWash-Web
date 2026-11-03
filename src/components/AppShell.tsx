@@ -1,10 +1,10 @@
-import { CalendarDays, Map, UserRound, Wallet } from './Icon'
+import { CalendarDays, MapPin, UserRound, Wallet } from './Icon'
 import { NavLink, Outlet } from 'react-router-dom'
 import { Brand } from './ui'
 import { useAuth } from '../auth/AuthContext'
 
 const navigation = [
-  { to: '/washes', label: 'Мойки', icon: Map },
+  { to: '/washes', label: 'Мойки', icon: MapPin },
   { to: '/visits', label: 'Записи', icon: CalendarDays },
   { to: '/wallet', label: 'Кошелёк', icon: Wallet },
   { to: '/profile', label: 'Профиль', icon: UserRound },

@@ -1,4 +1,4 @@
-import { CheckCircle } from './Icon'
+import { CheckCircle, RadioButtonUnchecked } from './Icon'
 
 export function passwordScore(password: string) {
   if (!password) return 0
@@ -10,16 +10,20 @@ export function passwordScore(password: string) {
   return score
 }
 
+function Rule({ met, children }: { met: boolean; children: React.ReactNode }) {
+  return <span className={met ? 'met' : ''}>{met ? <CheckCircle size={15} /> : <RadioButtonUnchecked size={15} />}{children}</span>
+}
+
 export default function PasswordStrength({ password }: { password: string }) {
   const score = passwordScore(password)
   return (
     <div className="password-strength">
       <div className="strength-line"><span>{[1, 2, 3, 4].map((step) => <i key={step} className={step <= score ? `filled score-${score}` : ''} />)}</span><small>{['Придумайте пароль', 'Слабый пароль', 'Средний пароль', 'Хороший пароль', 'Надёжный пароль'][score]}</small></div>
       <div className="password-rules">
-        <span className={password.length >= 8 ? 'met' : ''}><CheckCircle size={15} />Не менее 8 символов</span>
-        <span className={/[a-zа-я]/.test(password) && /[A-ZА-Я]/.test(password) ? 'met' : ''}><CheckCircle size={15} />Заглавная и строчная</span>
-        <span className={/\d/.test(password) ? 'met' : ''}><CheckCircle size={15} />Есть цифра</span>
-        <span className={/[^\p{L}\p{N}\s]/u.test(password) ? 'met' : ''}><CheckCircle size={15} />Есть спецсимвол</span>
+        <Rule met={password.length >= 8}>Не менее 8 символов</Rule>
+        <Rule met={/[a-zа-я]/.test(password) && /[A-ZА-Я]/.test(password)}>Заглавная и строчная</Rule>
+        <Rule met={/\d/.test(password)}>Есть цифра</Rule>
+        <Rule met={/[^\p{L}\p{N}\s]/u.test(password)}>Есть спецсимвол</Rule>
       </div>
     </div>
   )
