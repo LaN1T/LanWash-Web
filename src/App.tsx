@@ -9,6 +9,7 @@ import VisitsPage from './pages/VisitsPage'
 import WalletPage from './pages/WalletPage'
 import ProfilePage from './pages/ProfilePage'
 import BookingPage from './pages/BookingPage'
+import CookieNotice from './components/CookieNotice'
 
 function ProtectedApp() {
   const { status, error, refresh } = useAuth()
@@ -33,5 +34,5 @@ function ProtectedApp() {
 }
 
 export default function App() {
-  return <BrowserRouter><AuthProvider><ProtectedApp /></AuthProvider></BrowserRouter>
+  return <BrowserRouter><AuthProvider><ProtectedApp /></AuthProvider><CookieNotice /></BrowserRouter>
 }
