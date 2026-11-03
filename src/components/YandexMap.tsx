@@ -4,27 +4,23 @@ import type { Wash } from '../api/types'
 import { mediaUrl } from '../api/media'
 
 declare global {
-  interface Window { ymaps?: any }
+  interface Window { ymaps3?: any }
 }
 
 let loader: Promise<void> | null = null
 
 function loadYandexMaps(key: string) {
-  if (window.ymaps) return Promise.resolve()
+  if (window.ymaps3) return Promise.resolve()
   if (loader) return loader
   loader = new Promise<void>((resolve, reject) => {
     const script = document.createElement('script')
-    script.src = `https://api-maps.yandex.ru/2.1/?apikey=${encodeURIComponent(key)}&lang=ru_RU`
+    script.src = `https://api-maps.yandex.ru/v3/?apikey=${encodeURIComponent(key)}&lang=ru_RU`
     script.async = true
     script.onload = () => resolve()
     script.onerror = () => reject(new Error('Не удалось загрузить Яндекс Карты'))
     document.head.appendChild(script)
   })
   return loader
-}
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
 }
 
 function hideServiceLinks(root: HTMLElement) {
@@ -38,9 +34,14 @@ function hideServiceLinks(root: HTMLElement) {
   })
 }
 
+function currentTheme() {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+}
+
 export default function YandexMap({ washes, onSelect }: { washes: Wash[]; onSelect: (washId: string) => void }) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<any>(null)
+  const scheme = useRef<any>(null)
   const userMarker = useRef<any>(null)
   const [error, setError] = useState(false)
   const [locating, setLocating] = useState(false)
@@ -55,43 +56,41 @@ export default function YandexMap({ washes, onSelect }: { washes: Wash[]; onSele
     let cancelled = false
     let observer: MutationObserver | null = null
     setError(false)
-    loadYandexMaps(key).then(() => {
-      window.ymaps.ready(() => {
-        if (cancelled || !container.current) return
-        const center = washes[0] ? [washes[0].latitude, washes[0].longitude] : [55.7558, 37.6176]
-        map.current = new window.ymaps.Map(container.current, {
-          center,
-          zoom: washes[0] ? 12 : 10,
-          controls: [],
-        })
-        map.current.options.set('theme', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
-        ;['routeControl', 'mapTools', 'trafficControl', 'searchControl', 'typeSelector', 'fullscreenControl'].forEach((control) => {
-          try { map.current.controls.remove(control) } catch { /* Элемента нет в текущем наборе контролов. */ }
-        })
-        hideServiceLinks(container.current)
-        observer = new MutationObserver(() => { if (container.current) hideServiceLinks(container.current) })
-        observer.observe(container.current, { childList: true, subtree: true })
-        washes.slice(0, 50).forEach((wash) => {
-          const logo = escapeHtml(mediaUrl(wash.logoPath) || '/favicon.png')
-          const layout = window.ymaps.templateLayoutFactory.createClass(`<div class="custom-wash-pin"><img src="${logo}" alt=""></div>`)
-          const marker = new window.ymaps.Placemark(
-            [wash.latitude, wash.longitude],
-            { hintContent: wash.name, balloonContent: `<strong>${escapeHtml(wash.name)}</strong><br>${escapeHtml(wash.address)}` },
-            {
-              iconLayout: layout,
-              iconOffset: [-24, -56],
-              iconShape: { type: 'Rectangle', coordinates: [[0, 0], [48, 60]] },
-              interactiveZIndex: true,
-              zIndex: 1000,
-            },
-          )
-          marker.events.add('click', (event: any) => {
+    loadYandexMaps(key).then(async () => {
+      await window.ymaps3.ready
+      if (cancelled || !container.current) return
+      const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker } = window.ymaps3
+      const center = washes[0] ? [washes[0].longitude, washes[0].latitude] : [37.6176, 55.7558]
+      const theme = currentTheme()
+      scheme.current = new YMapDefaultSchemeLayer({ theme })
+      map.current = new YMap(container.current, {
+        location: { center, zoom: washes[0] ? 12 : 10 },
+        theme,
+      }, [
+        scheme.current,
+        new YMapDefaultFeaturesLayer({ zIndex: 1800 }),
+      ])
+      hideServiceLinks(container.current)
+      observer = new MutationObserver(() => { if (container.current) hideServiceLinks(container.current) })
+      observer.observe(container.current, { childList: true, subtree: true })
+      washes.slice(0, 50).forEach((wash) => {
+        const content = document.createElement('div')
+        content.className = 'custom-wash-pin'
+        content.title = `${wash.name}, ${wash.address}`
+        const image = document.createElement('img')
+        image.src = mediaUrl(wash.logoPath) || '/favicon.png'
+        image.alt = ''
+        content.appendChild(image)
+        const marker = new YMapMarker({
+          coordinates: [wash.longitude, wash.latitude],
+          zIndex: 1000,
+          onClick: (event: MouseEvent) => {
             event.preventDefault()
             event.stopPropagation()
             onSelect(wash.id)
-          })
-          map.current.geoObjects.add(marker)
-        })
+          },
+        }, content)
+        map.current.addChild(marker)
       })
     }).catch(() => { if (!cancelled) setError(true) })
     return () => {
@@ -99,12 +98,17 @@ export default function YandexMap({ washes, onSelect }: { washes: Wash[]; onSele
       observer?.disconnect()
       map.current?.destroy()
       map.current = null
+      scheme.current = null
       userMarker.current = null
     }
   }, [key, washes, onSelect])
 
   useEffect(() => {
-    const update = () => map.current?.options.set('theme', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+    const update = () => {
+      const theme = currentTheme()
+      scheme.current?.update({ theme })
+      map.current?.update({ theme })
+    }
     const observer = new MutationObserver(update)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     update()
@@ -120,16 +124,14 @@ export default function YandexMap({ washes, onSelect }: { washes: Wash[]; onSele
     setLocationError('')
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       setLocating(false)
-      const point = [coords.latitude, coords.longitude]
-      if (userMarker.current) map.current.geoObjects.remove(userMarker.current)
-      userMarker.current = new window.ymaps.Placemark(point, { hintContent: 'Вы здесь' }, {
-        iconLayout: 'default#image',
-        iconImageHref: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"><circle cx="15" cy="15" r="10" fill="#e53935" stroke="white" stroke-width="5"/></svg>'),
-        iconImageSize: [30, 30],
-        iconImageOffset: [-15, -15],
-      })
-      map.current.geoObjects.add(userMarker.current)
-      map.current.setCenter(point, 15, { duration: 250 })
+      const point = [coords.longitude, coords.latitude]
+      if (userMarker.current) map.current.removeChild(userMarker.current)
+      const content = document.createElement('div')
+      content.className = 'custom-user-marker'
+      content.title = 'Вы здесь'
+      userMarker.current = new window.ymaps3.YMapMarker({ coordinates: point, zIndex: 1100 }, content)
+      map.current.addChild(userMarker.current)
+      map.current.setLocation({ center: point, zoom: 15, duration: 250 })
     }, () => {
       setLocating(false)
       setLocationError('Не удалось определить местоположение. Разрешите геолокацию в браузере.')
@@ -137,7 +139,7 @@ export default function YandexMap({ washes, onSelect }: { washes: Wash[]; onSele
   }
 
   function zoom(delta: number) {
-    if (map.current) map.current.setZoom(map.current.getZoom() + delta, { duration: 200 })
+    if (map.current) map.current.setLocation({ zoom: map.current.zoom + delta, duration: 200 })
   }
 
   return (
