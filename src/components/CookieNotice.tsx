@@ -13,7 +13,7 @@ export default function CookieNotice() {
     <aside className="cookie-notice" aria-label="Использование cookie">
       <div>
         <strong>Использование cookie</strong>
-        <p>Используем cookie для корректной работы сайта и сохранения настроек. Без рекламы и аналитики. Подробнее — <a href="https://lanwash.ru/privacy.html" target="_blank" rel="noreferrer">в Политике конфиденциальности</a>.</p>
+        <p>Мы используем cookie, чтобы сайт работал корректно и запоминал ваши настройки. Подробнее — <a href="https://lanwash.ru/privacy.html" target="_blank" rel="noreferrer">в Политике конфиденциальности</a>.</p>
       </div>
       <button type="button" onClick={accept}>Понятно</button>
     </aside>
