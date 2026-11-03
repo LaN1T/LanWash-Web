@@ -64,6 +64,7 @@ export default function YandexMap({ washes, onSelect }: { washes: Wash[]; onSele
           zoom: washes[0] ? 12 : 10,
           controls: [],
         })
+        map.current.options.set('theme', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
         ;['routeControl', 'mapTools', 'trafficControl', 'searchControl', 'typeSelector', 'fullscreenControl'].forEach((control) => {
           try { map.current.controls.remove(control) } catch { /* Элемента нет в текущем наборе контролов. */ }
         })
@@ -101,6 +102,14 @@ export default function YandexMap({ washes, onSelect }: { washes: Wash[]; onSele
       userMarker.current = null
     }
   }, [key, washes, onSelect])
+
+  useEffect(() => {
+    const update = () => map.current?.options.set('theme', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+    const observer = new MutationObserver(update)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    update()
+    return () => observer.disconnect()
+  }, [])
 
   function locate() {
     if (!map.current || !navigator.geolocation) {
