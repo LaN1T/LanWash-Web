@@ -24,7 +24,7 @@ function loadYandexMaps(key: string) {
 }
 
 function hideServiceLinks(root: HTMLElement) {
-  const labels = new Set(['Как добраться', 'Доехать на такси', 'Создать свою карту', 'Открыть в Яндекс Картах'])
+  const labels = new Set(['Как добраться', 'Доехать на такси', 'Создать свою карту', 'Открыть в Яндекс Картах', 'Открыть Яндекс Карты'])
   root.querySelectorAll<HTMLElement>('a, button').forEach((element) => {
     const label = element.textContent?.replace(/\s+/g, ' ').trim() ?? ''
     if (labels.has(label)) element.style.display = 'none'
