@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, CalendarDays, Car, Check, CreditCard, Droplets, Gift, MapPin, Plus, QrCode } from '../components/Icon'
+import { ArrowLeft, CalendarDays, Car, Check, Droplets, Gift, MapPin, Payments, Plus, QrCode } from '../components/Icon'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api } from '../api/client'
@@ -87,7 +87,7 @@ export default function BookingPage() {
           <div className="summary-row"><MapPin size={21} /><span><strong>{wash.name}</strong><small>{wash.address}</small></span></div>
           <div className="summary-row"><Car size={21} /><span><strong>{created.carTitle}</strong><small>{created.carPlate} {created.carRegion}</small></span></div>
           <div className="summary-row"><Droplets size={21} /><span><strong>{created.serviceQuotes.map((item) => item.name).join(' + ')}</strong><small>{minutes} минут</small></span></div>
-          <div className="summary-row"><CreditCard size={21} /><span><strong>{created.subscriptionId ? 'Оплачено абонементом' : money(total - created.bonusSpend)}</strong><small>{created.bonusSpend ? `Зарезервировано ${created.bonusSpend} бонусов` : 'Оплата на мойке'}</small></span></div>
+          <div className="summary-row"><Payments size={21} /><span><strong>{created.subscriptionId ? 'Оплачено абонементом' : money(total - created.bonusSpend)}</strong><small>{created.bonusSpend ? `Зарезервировано ${created.bonusSpend} бонусов` : 'Оплата на мойке'}</small></span></div>
         </section>
         <Button onClick={() => setShowQr(true)}><QrCode size={20} />Показать QR для кассы</Button>
         <div className="success-actions"><Button variant="secondary" onClick={() => navigate('/visits')}>Мои записи</Button><Button variant="ghost" onClick={() => navigate('/washes')}>На карту</Button></div>

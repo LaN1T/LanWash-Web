@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Heart, List, MapPin, Navigation, Search, Star, X } from '../components/Icon'
+import { Heart, List, MapPin, Navigation, Search, SearchOff, Star, X } from '../components/Icon'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { distance } from '../utils/format'
@@ -63,7 +63,7 @@ export default function WashesPage() {
               </span>
             </Link>
           ))}
-          {washes.length === 0 && <EmptyState icon={<Search size={28} />} title="Ничего не найдено">Попробуйте изменить запрос или фильтр.</EmptyState>}
+          {washes.length === 0 && <EmptyState icon={<SearchOff size={28} />} title="Ничего не найдено">Попробуйте изменить запрос или фильтр.</EmptyState>}
         </div>
       </aside>
     </section>

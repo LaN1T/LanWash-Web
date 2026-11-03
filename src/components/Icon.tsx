@@ -1,4 +1,8 @@
-import * as icons from 'lucide-react'
+const sources = import.meta.glob('/src/assets/material/*.svg', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+}) as Record<string, string>
 
 type IconProps = {
   size?: number
@@ -7,49 +11,81 @@ type IconProps = {
   'aria-label'?: string
 }
 
-function icon(Component: icons.LucideIcon) {
-  return function Icon({ size = 24, className = '', fill = 'none', 'aria-label': ariaLabel }: IconProps) {
-    return <Component size={size} className={className} fill={fill} strokeWidth={1.9} aria-label={ariaLabel} aria-hidden={ariaLabel ? undefined : true} />
+function svgContent(name: string) {
+  const source = sources[`/src/assets/material/${name}.svg`]
+  if (!source) throw new Error(`Unknown Material icon: ${name}`)
+  const start = source.indexOf('>', source.indexOf('<svg')) + 1
+  return {
+    content: source.slice(start, source.lastIndexOf('</svg>')),
+    viewBox: source.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 24 24',
   }
 }
 
-export const CalendarDays = icon(icons.CalendarDays)
-export const MapPin = icon(icons.MapPin)
-export const CreditCard = icon(icons.CreditCard)
-export const Gift = icon(icons.Gift)
-export const Hourglass = icon(icons.Hourglass)
-export const Lock = icon(icons.Lock)
-export const Map = icon(icons.Map)
-export const Plus = icon(icons.Plus)
-export const QrCode = icon(icons.QrCode)
-export const Receipt = icon(icons.Receipt)
-export const Send = icon(icons.Send)
-export const Sparkles = icon(icons.Sparkles)
-export const X = icon(icons.X)
-export const ArrowLeft = icon(icons.ArrowLeft)
-export const Clock = icon(icons.Clock)
-export const Droplets = icon(icons.Droplets)
-export const Heart = icon(icons.Heart)
-export const Navigation = icon(icons.Navigation)
-export const PlusCircle = icon(icons.PlusCircle)
-export const Share2 = icon(icons.Share2)
-export const Star = icon(icons.Star)
-export const Eye = icon(icons.Eye)
-export const EyeOff = icon(icons.EyeOff)
-export const Phone = icon(icons.Phone)
-export const UserRound = icon(icons.UserRound)
-export const List = icon(icons.List)
-export const Search = icon(icons.Search)
-export const Car = icon(icons.Car)
-export const Check = icon(icons.Check)
-export const LogOut = icon(icons.LogOut)
-export const Moon = icon(icons.Moon)
-export const Pencil = icon(icons.Pencil)
-export const Sun = icon(icons.Sun)
-export const Trash2 = icon(icons.Trash2)
-export const CheckCircle = icon(icons.CheckCircle)
-export const LoaderCircle = icon(icons.LoaderCircle)
-export const Crosshair = icon(icons.Crosshair)
-export const Download = icon(icons.Download)
-export const Wallet = icon(icons.Wallet)
-export const ChevronDown = icon(icons.ChevronDown)
+function icon(name: string, filledName?: string) {
+  const { content, viewBox } = svgContent(name)
+  const filledContent = filledName ? svgContent(filledName).content : ''
+  return function Icon({ size = 24, className = '', fill = 'none', 'aria-label': ariaLabel }: IconProps) {
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width={size}
+        height={size}
+        viewBox={viewBox}
+        fill="currentColor"
+        className={className}
+        aria-label={ariaLabel}
+        aria-hidden={ariaLabel ? undefined : true}
+        focusable="false"
+        dangerouslySetInnerHTML={{ __html: fill !== 'none' && filledContent ? filledContent : content }}
+      />
+    )
+  }
+}
+
+export const CalendarDays = icon('calendar_month_fill1')
+export const MapPin = icon('location_on_fill1')
+export const CreditCard = icon('credit_card_fill1')
+export const Gift = icon('redeem_fill1')
+export const Hourglass = icon('hourglass_bottom_fill1')
+export const Lock = icon('lock_fill1')
+export const Map = icon('map_fill1')
+export const Plus = icon('add_fill1')
+export const QrCode = icon('qr_code_2_fill1')
+export const Receipt = icon('receipt_long_fill1')
+export const Send = icon('send_fill1')
+export const Sparkles = icon('auto_awesome_fill1')
+export const X = icon('close_fill1')
+export const ArrowLeft = icon('arrow_back_fill1')
+export const Clock = icon('schedule_fill1')
+export const Droplets = icon('water_drop_fill1')
+export const Heart = icon('favorite', 'favorite_fill1')
+export const Navigation = icon('directions_fill1')
+export const PlusCircle = icon('add_circle')
+export const Share2 = icon('share_fill1')
+export const Star = icon('star', 'star_fill1')
+export const Eye = icon('visibility_fill1')
+export const EyeOff = icon('visibility_off_fill1')
+export const Phone = icon('call_fill1')
+export const UserRound = icon('person_fill1')
+export const List = icon('list_fill1')
+export const Search = icon('search_fill1')
+export const Car = icon('directions_car_fill1')
+export const Check = icon('check_fill1')
+export const LogOut = icon('logout_fill1')
+export const Moon = icon('dark_mode_fill1')
+export const Pencil = icon('edit_fill1')
+export const Sun = icon('light_mode_fill1')
+export const Trash2 = icon('delete')
+export const CheckCircle = icon('check_circle_fill1')
+export const LoaderCircle = icon('progress_activity_fill1')
+export const Crosshair = icon('my_location_fill1')
+export const Download = icon('download_fill1')
+export const Wallet = icon('account_balance_wallet_fill1')
+export const ChevronDown = icon('expand_more_fill1')
+export const Payments = icon('payments_fill1')
+export const CardMembership = icon('card_membership_fill1')
+export const AddCard = icon('add_card_fill1')
+export const AddAPhoto = icon('add_a_photo_fill1')
+export const LocalCarWash = icon('local_car_wash_fill1')
+export const RadioButtonUnchecked = icon('radio_button_unchecked')
+export const SearchOff = icon('search_off_fill1')

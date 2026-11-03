@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, CalendarDays, Clock, Droplets, Heart, MapPin, Navigation, PlusCircle, Share2, Star } from '../components/Icon'
+import { ArrowLeft, CalendarDays, Clock, Droplets, Heart, LocalCarWash, MapPin, Navigation, PlusCircle, Share2, Star } from '../components/Icon'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import type { Review, Service } from '../api/types'
@@ -95,7 +95,7 @@ export default function WashDetailsPage() {
           <div><h1>{wash.name}</h1><p>{wash.address}</p></div>
         </header>
         <div className="wash-info-grid">
-          <section className="info-tile"><span className="info-icon success"><Droplets size={19} /></span><div><strong>{wash.freePosts} из {wash.posts}</strong><span>Свободно сейчас</span></div></section>
+          <section className="info-tile"><span className="info-icon success"><LocalCarWash size={19} /></span><div><strong>{wash.freePosts} из {wash.posts}</strong><span>Свободно сейчас</span></div></section>
           <section className="info-tile"><span className={`info-icon ${wash.open ? 'success' : ''}`}><Clock size={19} /></span><div><strong>{wash.hours}</strong><span>{wash.open ? 'Открыто' : 'Закрыто'}</span></div></section>
           <section className="info-tile"><span className="info-icon warning"><Star size={19} /></span><div><strong>{wash.reviewCount ? wash.rating.toFixed(1) : '—'}</strong><span>{wash.reviewCount ? `${wash.reviewCount} отзывов` : 'Нет отзывов'}</span></div></section>
         </div>

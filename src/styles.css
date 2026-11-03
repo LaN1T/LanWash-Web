@@ -481,12 +481,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .booking-summary { padding: 0 16px; }
 .summary-row { display: flex; align-items: center; gap: 13px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .summary-row:last-child { border-bottom: 0; }
-.summary-row > .material-symbols-rounded { color: var(--brand); }
+.summary-row > svg { color: var(--brand); }
 .summary-row > span { display: grid; gap: 4px; }
 .summary-row small { color: var(--muted); }
 .bonus-spend { padding: 18px; }
 .bonus-spend > label { display: flex; align-items: center; gap: 12px; }
-.bonus-spend > label > span:not(.material-symbols-rounded) { flex: 1; display: grid; gap: 4px; }
+.bonus-spend > label > span { flex: 1; display: grid; gap: 4px; }
 .bonus-spend small { color: var(--muted); }
 .bonus-spend input[type='checkbox'] { width: 24px; height: 24px; accent-color: #2364e4; }
 .bonus-slider { width: 100%; margin-top: 18px; accent-color: #2364e4; }
