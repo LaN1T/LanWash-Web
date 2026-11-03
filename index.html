@@ -16,12 +16,12 @@
         const dark = preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.dataset.themePreference = preference
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        if (shared === 'dark' || shared === 'light') {
-          const domain = window.location.hostname.endsWith('lanwash.ru') ? ';domain=.lanwash.ru' : ''
-          document.cookie = `lanwash.theme=${theme};path=/;max-age=31536000;SameSite=Lax${domain};Secure`
-        }
         if (url.searchParams.delete('theme')) {
           window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+        }
+        if (shared === 'dark' || shared === 'light') {
+          const domain = window.location.hostname.endsWith('lanwash.ru') ? ';domain=.lanwash.ru' : ''
+          document.cookie = `lanwash.theme=${preference};path=/;max-age=31536000;SameSite=Lax${domain};Secure`
         }
       })()
     </script>
