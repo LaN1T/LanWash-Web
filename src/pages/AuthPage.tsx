@@ -5,6 +5,7 @@ import type { User } from '../api/types'
 import { phoneDigits, phoneText } from '../utils/phone'
 import { Brand, Button, ErrorMessage, Field } from '../components/ui'
 import PasswordStrength, { passwordScore } from '../components/PasswordStrength'
+import ThemeToggle from '../components/ThemeToggle'
 
 export default function AuthPage() {
   const { login, register } = useAuth()
@@ -56,6 +57,7 @@ export default function AuthPage() {
 
   return (
     <main className="auth-page">
+      <ThemeToggle />
       <section className="auth-hero">
         <img className="auth-watermark" src="/logo-white.png" alt="" />
         <Brand />

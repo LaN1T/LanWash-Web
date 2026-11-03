@@ -8,10 +8,22 @@
     <meta name="application-name" content="LanWash" />
     <meta name="apple-mobile-web-app-title" content="LanWash" />
     <script>
-      const url = new URL(window.location.href)
-      if (url.searchParams.delete('theme')) {
-        window.history.replaceState(null, '', url.pathname + url.search + url.hash)
-      }
+      ;(() => {
+        const url = new URL(window.location.href)
+        const shared = url.searchParams.get('theme')
+        const saved = document.cookie.split('; ').find((item) => item.startsWith('lanwash.theme='))?.split('=')[1]
+        const preference = shared === 'dark' || shared === 'light' ? shared : saved === 'system' || saved === 'dark' || saved === 'light' ? saved : 'light'
+        const dark = preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.themePreference = preference
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        if (shared === 'dark' || shared === 'light') {
+          const domain = window.location.hostname.endsWith('lanwash.ru') ? ';domain=.lanwash.ru' : ''
+          document.cookie = `lanwash.theme=${theme};path=/;max-age=31536000;SameSite=Lax${domain};Secure`
+        }
+        if (url.searchParams.delete('theme')) {
+          window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+        }
+      })()
     </script>
     <meta name="description" content="LanWash: мойки рядом, запись, бонусы и история визитов." />
     <link rel="icon" type="image/png" href="/favicon.png" />

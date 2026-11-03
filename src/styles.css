@@ -29,6 +29,25 @@
   --shadow-sheet: 0 8px 30px #0b122026;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --brand: #8aafff;
+  --brand-strong: #c9daff;
+  --brand-soft: #1a3563;
+  --bg: #0f1725;
+  --surface: #182232;
+  --surface-soft: #222f42;
+  --surface-high: #253247;
+  --text: #e8edf5;
+  --muted: #a3b0c3;
+  --outline: #55637a;
+  --line: #2b384c;
+  --success: #7dd5a7;
+  --success-soft: #16352a;
+  --error: #ffb4ab;
+  --error-soft: #4e2626;
+}
+
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; }
 body { background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
@@ -87,6 +106,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .status-pill.error { background: var(--error-soft); color: var(--error); }
 
 .auth-page { min-height: 100dvh; background: var(--bg); }
+.app-theme-toggle { position: fixed; z-index: 45; top: 18px; right: 16px; width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--brand); box-shadow: 0 4px 8px #17203320; }
 .auth-hero { position: relative; overflow: hidden; min-height: 280px; padding: 28px 24px 68px; border-radius: 0 0 36px 36px; background: #2364e4; color: #fff; }
 .auth-hero .brand-name { color: #fff; }
 .auth-hero > div { position: relative; margin-top: 38px; }
@@ -205,6 +225,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .car-row > svg { color: var(--brand); }
 .car-row > div { flex: 1; }
 .car-row p { margin-top: 3px; color: var(--muted); }
+.theme-picker { margin-bottom: 24px; }
+.theme-picker button { font-size: 12px; }
+.profile-page > .button-danger { margin-top: 18px; }
 .page-loading { display: grid; gap: 16px; padding: 30px; }
 .skeleton { display: block; border-radius: 18px; background: var(--surface-high); animation: pulse 1.4s ease-in-out infinite alternate; }
 .skeleton-title { width: 220px; height: 38px; }
