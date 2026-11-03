@@ -16,7 +16,8 @@
         const dark = preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.dataset.themePreference = preference
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        if (url.searchParams.delete('theme')) {
+        if (shared !== null) {
+          url.searchParams.delete('theme')
           window.history.replaceState(null, '', url.pathname + url.search + url.hash)
         }
         if (shared === 'dark' || shared === 'light') {
