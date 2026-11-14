@@ -7,13 +7,17 @@ export function formatPhone(phone: string) {
   return `+7 (${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 8)}-${digits.slice(8)}`
 }
 
+// Время записей — по Москве, как у моек: иначе в другом часовом поясе запись на 10:00 показалась бы на 12:00.
+const dateTimeFormat = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'Europe/Moscow',
+  day: 'numeric',
+  month: 'long',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
 export function formatDateTime(timestamp: number) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(timestamp)
+  return dateTimeFormat.format(timestamp)
 }
 
 export function distance(km: number) {

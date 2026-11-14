@@ -1,132 +1,169 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, CalendarDays, Clock, Droplets, Heart, LocalCarWash, MapPin, Navigation, PlusCircle, Share2, Star } from '../components/Icon'
-import { Link, useParams } from 'react-router-dom'
-import { api } from '../api/client'
-import type { Review, Service } from '../api/types'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import type { Service, Wash } from '../api/types'
 import { mediaUrl } from '../api/media'
-import { useAuth } from '../auth/AuthContext'
-import { duration, money, number } from '../utils/format'
-import { Button, ErrorMessage } from '../components/ui'
+import { useSession } from '../auth/AuthContext'
+import { useNow } from '../hooks/useNow'
+import { availableBonusBalance, freePosts, rulesFor, visited } from '../domain/loyalty'
+import { duration, money } from '../utils/format'
+import { Dialog, EmptyState, SectionHeading, useToast } from '../components/ui'
+import ArrowLeft from '../components/icons/ArrowLeft'
+import ChevronRight from '../components/icons/ChevronRight'
+import Clock from '../components/icons/Clock'
+import Droplets from '../components/icons/Droplets'
+import Heart from '../components/icons/Heart'
+import LocalCarWash from '../components/icons/LocalCarWash'
+import MapIcon from '../components/icons/Map'
+import Navigation from '../components/icons/Navigation'
+import PlusCircle from '../components/icons/PlusCircle'
+import Send from '../components/icons/Send'
+import Share2 from '../components/icons/Share2'
+import Star from '../components/icons/Star'
+import { WashLogo } from '../components/client/parts'
+import { bonuses, hoursState, ratingText } from '../components/client/format'
+import { useFavorites } from '../components/client/favorites'
+import ReviewsSection from '../components/client/ReviewsSection'
+import '../styles/client.css'
 
-const favoritesKey = 'lanwash.favorite-washes'
-
-function readFavorites(): string[] {
-  try { return JSON.parse(localStorage.getItem(favoritesKey) || '[]') } catch { return [] }
-}
+const routeUrl = (wash: Wash) => `https://yandex.ru/maps/?rtext=~${wash.latitude},${wash.longitude}`
+const placeUrl = (wash: Wash) => `https://yandex.ru/maps/?pt=${wash.longitude},${wash.latitude}&z=17`
 
 export default function WashDetailsPage() {
   const { washId = '' } = useParams()
-  const { snapshot, refresh } = useAuth()
-  const wash = snapshot?.washes.find((item) => item.id === washId)
-  const services = snapshot?.services.filter((item) => item.washId === washId && item.enabled) ?? []
-  const [reviews, setReviews] = useState<Review[]>([])
-  const [error, setError] = useState('')
-  const [favorites, setFavorites] = useState(readFavorites)
-  const [shared, setShared] = useState(false)
-  const [reviewing, setReviewing] = useState(false)
-  const [rating, setRating] = useState(5)
-  const [reviewText, setReviewText] = useState('')
-  const [reviewLoading, setReviewLoading] = useState(false)
-  const favorite = favorites.includes(washId)
+  const { snapshot, currentUser } = useSession()
+  const now = useNow()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const toast = useToast()
+  const favorites = useFavorites(currentUser.id)
+  const [shareOpen, setShareOpen] = useState(false)
+  const wash = snapshot.washes.find((item) => item.id === washId)
 
-  useEffect(() => {
-    if (!washId) return
-    api.reviews(washId).then(setReviews).catch((cause) => setError(cause instanceof Error ? cause.message : 'Не удалось загрузить отзывы'))
-  }, [washId])
+  if (!wash) {
+    return (
+      <div className="page client-screen">
+        <EmptyState icon={<LocalCarWash size={28} />} title="Мойка не найдена">Возможно, её сняли с карты. Выберите другую мойку.</EmptyState>
+        <div className="center-actions"><Link className="button button-secondary" to="/washes">Все мойки</Link></div>
+      </div>
+    )
+  }
 
-  if (!wash) return <div className="page"><ErrorMessage>Мойка не найдена. Обновите данные и попробуйте снова.</ErrorMessage></div>
+  const rules = rulesFor(snapshot, wash.ownerId)
+  const bonus = availableBonusBalance(snapshot, currentUser.id, wash.ownerId, now)
+  const services = snapshot.services.filter((item) => item.washId === wash.id && item.enabled)
+  const free = freePosts(snapshot, wash.id, now)
+  const hours = hoursState(wash.hours, now)
+  const favorite = favorites.ids.has(wash.id)
+  // Отзыв — только после визита: оплаченная запись или принятый чек в этой мойке.
+  const canReview = currentUser.role === 'CLIENT' && visited(snapshot, currentUser.id, wash.id)
   const cover = mediaUrl(wash.coverPath)
-  const logo = mediaUrl(wash.logoPath)
-  const rules = snapshot?.rules.find((item) => item.ownerId === wash.ownerId)
-  const now = Date.now()
-  const balance = snapshot?.bonusLots.filter((lot) => lot.userId === snapshot.currentUserId && lot.ownerId === wash.ownerId && lot.expiresAt > now).reduce((sum, lot) => sum + lot.remaining, 0) ?? 0
-  const reserved = snapshot?.appointments.filter((item) => item.userId === snapshot.currentUserId && item.washId === wash.id && item.status === 'EXPECTED').reduce((sum, item) => sum + item.bonusSpend, 0) ?? 0
-  const bonus = Math.max(0, balance - reserved)
-  const mapsUrl = `https://yandex.ru/maps/?pt=${wash.longitude},${wash.latitude}&z=17`
-  const canReview = snapshot?.appointments.some((item) => item.userId === snapshot.currentUserId && item.washId === wash.id && item.status === 'COMPLETED') || snapshot?.receiptClaims.some((item) => item.userId === snapshot.currentUserId && item.washId === wash.id && item.approved === true)
-  const ownReview = reviews.find((review) => review.userId === snapshot?.currentUserId)
+
+  function back() {
+    if (location.key !== 'default') navigate(-1)
+    else navigate('/washes')
+  }
 
   function toggleFavorite() {
-    const next = favorite ? favorites.filter((id) => id !== washId) : [...favorites, washId]
-    setFavorites(next)
-    localStorage.setItem(favoritesKey, JSON.stringify(next))
+    toast(favorites.toggle(wash!.id) ? 'Мойка в избранном' : 'Мойка убрана из избранного')
   }
 
-  async function share() {
-    const text = `${wash!.name}\n${wash!.address}\n${mapsUrl}`
+  async function sendLink() {
+    const text = `${wash!.name}\n${wash!.address}\n${placeUrl(wash!)}`
+    setShareOpen(false)
     try {
       if (navigator.share) await navigator.share({ title: wash!.name, text })
-      else await navigator.clipboard.writeText(text)
-      setShared(true)
-      setTimeout(() => setShared(false), 2000)
-    } catch { /* Пользователь закрыл системный диалог. */ }
-  }
-
-  async function submitReview(event: React.FormEvent) {
-    event.preventDefault()
-    setReviewLoading(true)
-    setError('')
-    try {
-      await api.submitReview(washId, rating, reviewText.trim())
-      const next = await api.reviews(washId)
-      setReviews(next)
-      await refresh()
-      setReviewing(false)
-      setReviewText('')
+      else {
+        await navigator.clipboard.writeText(text)
+        toast('Ссылка скопирована')
+      }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Не удалось отправить отзыв')
-    } finally { setReviewLoading(false) }
+      if (cause instanceof DOMException && cause.name === 'AbortError') return
+      toast('Не удалось поделиться ссылкой')
+    }
   }
 
   return (
-    <div className="wash-details-page">
+    <div className="wash-details-page client-screen">
       <section className="wash-cover" style={cover ? { backgroundImage: `url("${cover}")` } : undefined}>
         {!cover && <img className="wash-cover-watermark" src="/logo-white.png" alt="" />}
         <div className="wash-cover-actions">
-          <Link to="/washes" className="cover-icon-button" aria-label="Все мойки"><ArrowLeft size={22} /></Link>
+          <button type="button" className="cover-icon-button" onClick={back} aria-label="Назад"><ArrowLeft size={22} /></button>
           <span />
-          <button className="cover-icon-button" onClick={share} aria-label="Поделиться"><Share2 size={21} /></button>
-          <button className={`cover-icon-button ${favorite ? 'favorite' : ''}`} onClick={toggleFavorite} aria-label={favorite ? 'Убрать из избранного' : 'В избранное'}><Heart size={21} fill={favorite ? 'currentColor' : 'none'} /></button>
+          <button type="button" className="cover-icon-button" onClick={() => setShareOpen(true)} aria-label="Поделиться"><Share2 size={21} /></button>
+          <button type="button" className={`cover-icon-button ${favorite ? 'favorite' : ''}`} onClick={toggleFavorite} aria-label="Избранное" aria-pressed={favorite}>
+            <Heart size={21} fill={favorite ? 'currentColor' : 'none'} />
+          </button>
         </div>
       </section>
       <main className="wash-details-content">
         <header className="wash-title">
-          {logo ? <img src={logo} alt="" /> : <span className="wash-logo-fallback"><MapPin size={27} /></span>}
+          <WashLogo wash={wash} size={60} />
           <div><h1>{wash.name}</h1><p>{wash.address}</p></div>
         </header>
         <div className="wash-info-grid">
-          <section className="info-tile"><span className="info-icon success"><LocalCarWash size={19} /></span><div><strong>{wash.freePosts} из {wash.posts}</strong><span>Свободно сейчас</span></div></section>
-          <section className="info-tile"><span className={`info-icon ${wash.open ? 'success' : ''}`}><Clock size={19} /></span><div><strong>{wash.hours}</strong><span>{wash.open ? 'Открыто' : 'Закрыто'}</span></div></section>
-          <section className="info-tile"><span className="info-icon warning"><Star size={19} /></span><div><strong>{wash.reviewCount ? wash.rating.toFixed(1) : '—'}</strong><span>{wash.reviewCount ? `${wash.reviewCount} отзывов` : 'Нет отзывов'}</span></div></section>
+          <InfoTile icon={<LocalCarWash size={19} />} tone={free > 0 ? 'success' : ''} value={`${free} из ${wash.posts}`} label="свободно сейчас" />
+          <InfoTile icon={<Clock size={19} />} tone={hours.open ? 'success' : ''} value={hours.value} label={hours.label} />
+          <InfoTile icon={<Star size={19} fill="currentColor" />} tone="warning" value={wash.reviewCount > 0 ? ratingText(wash.rating) : '—'}
+            label={wash.reviewCount > 0 ? `оценок: ${wash.reviewCount}` : 'пока без оценок'} />
         </div>
-        <section className="bonus-hero"><img src="/logo-white.png" alt="" /><span>Ваши бонусы здесь</span><h2>{number(bonus)} бонусов</h2><p>{rules ? `Кешбэк ${rules.cashbackPercent}% · бонусами до ${rules.maxSpendPercent}% чека` : 'Бонусы доступны в сети этой мойки'}</p></section>
-        {wash.description && <p className="wash-description">{wash.description}</p>}
-        <ServiceGroup title="Основные услуги" services={services.filter((item) => !item.extra)} />
-        <ServiceGroup title="Дополнительно" services={services.filter((item) => item.extra)} extra />
-        <section className="section-block reviews-section">
-          <h2>Отзывы</h2>
-          <ErrorMessage>{error}</ErrorMessage>
-          {canReview && !reviewing && <Button variant="secondary" onClick={() => { setRating(ownReview?.rating ?? 5); setReviewText(ownReview?.text ?? ''); setReviewing(true) }}>{ownReview ? 'Изменить отзыв' : 'Оставить отзыв'}</Button>}
-          {reviewing && <form className="review-form" onSubmit={submitReview}><div className="review-stars">{[1, 2, 3, 4, 5].map((value) => <button type="button" key={value} className={value <= rating ? 'active' : ''} onClick={() => setRating(value)} aria-label={`${value} из 5`}><Star size={27} fill={value <= rating ? 'currentColor' : 'none'} /></button>)}</div><textarea value={reviewText} onChange={(event) => setReviewText(event.target.value.slice(0, 1000))} placeholder="Расскажите о своём визите" rows={4} /><Button type="submit" loading={reviewLoading}>Опубликовать отзыв</Button></form>}
-          <div className="surface reviews-list">{reviews.map((review) => <article className="review" key={review.id}><div><strong>{review.author}</strong><span><Star size={14} fill="currentColor" />{review.rating}</span></div>{review.text && <p>{review.text}</p>}</article>)}
-            {!error && reviews.length === 0 && <p className="muted reviews-empty">Отзывов пока нет.</p>}</div>
+        <section className="bonus-hero">
+          <img src="/logo-white.png" alt="" />
+          <span>Ваши бонусы в этой сети</span>
+          <h2>{bonuses(bonus)}</h2>
+          <p>{rules.cashbackPercent}% кешбэка с оплаты деньгами. До {rules.maxSpendPercent}% чека можно оплатить бонусами.</p>
         </section>
+        {wash.description.trim() && <p className="wash-description">{wash.description}</p>}
+        <ServiceGroup title="Основные услуги" services={services.filter((item) => !item.extra)} washId={wash.id} />
+        <ServiceGroup title="Дополнительно" services={services.filter((item) => item.extra)} washId={wash.id} />
+        <ReviewsSection wash={wash} userId={currentUser.id} canReview={canReview} />
       </main>
       <footer className="wash-bottom-bar">
-        <a className="button button-secondary" href={`https://yandex.ru/maps/?rtext=~${wash.latitude},${wash.longitude}`} target="_blank" rel="noreferrer"><Navigation size={19} />Маршрут</a>
-        <Link className="button button-primary" to={`/booking/${wash.id}`}><CalendarDays size={19} />Записаться</Link>
-        {shared && <span className="share-toast">Ссылка готова</span>}
+        <a className="button button-secondary" href={routeUrl(wash)} target="_blank" rel="noopener noreferrer"><Navigation size={19} />Маршрут</a>
+        <Link className="button button-primary" to={`/booking/${wash.id}`}>Записаться</Link>
       </footer>
+      {shareOpen && (
+        <Dialog className="client-screen" title="Поделиться" description={wash.name} onClose={() => setShareOpen(false)}>
+          <div className="surface-soft group-list share-options">
+            <a className="settings-row" href={routeUrl(wash)} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(false)}>
+              <Navigation size={21} /><span>Построить маршрут в Яндекс Картах</span><ChevronRight size={20} />
+            </a>
+            <a className="settings-row" href={placeUrl(wash)} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(false)}>
+              <MapIcon size={21} /><span>Открыть в Яндекс Картах</span><ChevronRight size={20} />
+            </a>
+            <button type="button" className="settings-row" onClick={() => void sendLink()}>
+              <Send size={21} /><span>Отправить ссылку</span><ChevronRight size={20} />
+            </button>
+          </div>
+        </Dialog>
+      )}
     </div>
   )
 }
 
-function ServiceGroup({ title, services, extra = false }: { title: string; services: Service[]; extra?: boolean }) {
-  if (!services.length) return null
+function InfoTile({ icon, tone, value, label }: { icon: React.ReactNode; tone: '' | 'success' | 'warning'; value: string; label: string }) {
   return (
-    <section className="section-block">
-      <h2>{title}</h2>
-      <div className="surface service-list">{services.map((service) => <div className="service-row" key={service.id}><span className={`service-icon ${extra ? '' : 'brand'}`}>{extra ? <PlusCircle size={20} /> : <Droplets size={20} />}</span><div><strong>{service.name}</strong><p>{duration(service.durationMinutes)}{service.description ? ` · ${service.description}` : ''}</p></div><b>{extra ? '+' : ''}{money(service.price)}</b></div>)}</div>
+    <section className="info-tile">
+      <span className={`info-icon ${tone}`}>{icon}</span>
+      <div><strong>{value}</strong><span>{label}</span></div>
     </section>
   )
 }
+
+function ServiceGroup({ title, services, washId }: { title: string; services: Service[]; washId: string }) {
+  if (services.length === 0) return null
+  return (
+    <section className="section-block">
+      <SectionHeading title={title} />
+      <div className="surface service-list">
+        {services.map((service) => (
+          <Link className="service-row" key={service.id} to={`/booking/${washId}`} state={service.extra ? undefined : { serviceId: service.id }}>
+            <span className={`service-icon ${service.extra ? '' : 'brand'}`}>{service.extra ? <PlusCircle size={20} /> : <Droplets size={20} />}</span>
+            <div><strong>{service.name}</strong><p>{[duration(service.durationMinutes), service.description.trim()].filter(Boolean).join(' · ')}</p></div>
+            <b>{service.extra ? '+' : ''}{money(service.price)}</b>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+

@@ -7,64 +7,16 @@
     <meta name="color-scheme" content="light" />
     <meta name="application-name" content="LanWash" />
     <meta name="apple-mobile-web-app-title" content="LanWash" />
-    <script>
-      ;(() => {
-        const url = new URL(window.location.href)
-        const shared = url.searchParams.get('theme')
-        const saved = document.cookie.split('; ').find((item) => item.startsWith('lanwash.theme='))?.split('=')[1]
-        const preference = shared === 'dark' || shared === 'light' ? shared : saved === 'system' || saved === 'dark' || saved === 'light' ? saved : 'light'
-        const dark = preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.dataset.themePreference = preference
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        if (shared !== null) {
-          url.searchParams.delete('theme')
-          window.history.replaceState(null, '', url.pathname + url.search + url.hash)
-        }
-        if (shared === 'dark' || shared === 'light') {
-          const domain = window.location.hostname.endsWith('lanwash.ru') ? ';domain=.lanwash.ru' : ''
-          document.cookie = `lanwash.theme=${preference};path=/;max-age=31536000;SameSite=Lax${domain};Secure`
-        }
-      })()
-    </script>
+    <script src="/theme.js"></script>
     <meta name="description" content="LanWash: мойки рядом, запись, бонусы и история визитов." />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/manrope.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <title>LanWash</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <!-- Yandex.Metrika counter -->
-    <script type="text/javascript">
-      ;(function (m, e, t, r, i, k, a) {
-        m[i] =
-          m[i] ||
-          function () {
-            ;(m[i].a = m[i].a || []).push(arguments)
-          }
-        m[i].l = 1 * new Date()
-        for (var j = 0; j < document.scripts.length; j++) {
-          if (document.scripts[j].src === r) {
-            return
-          }
-        }
-        ;((k = e.createElement(t)), (a = e.getElementsByTagName(t)[0]), (k.async = 1), (k.src = r), a.parentNode.insertBefore(k, a))
-      })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=114175626', 'ym')
-
-      ym(114175626, 'init', {
-        ssr: true,
-        webvisor: true,
-        clickmap: true,
-        ecommerce: 'dataLayer',
-        referrer: document.referrer,
-        url: location.href,
-        accurateTrackBounce: true,
-        trackLinks: true,
-      })
-    </script>
-    <noscript><div><img src="https://mc.yandex.ru/watch/114175626" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-    <!-- /Yandex.Metrika counter -->
   </body>
 </html>

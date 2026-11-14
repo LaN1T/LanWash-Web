@@ -2,14 +2,22 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const apiProxy = process.env.LANWASH_API_PROXY || 'https://lanwash.ru'
+
 export default defineConfig({
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.png', 'logo-white.png', 'icons/apple-touch-icon.png', 'fonts/manrope.ttf'],
+      includeAssets: ['favicon.png', 'logo-white.png', 'icons/apple-touch-icon.png', 'fonts/manrope.woff2'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,ttf,woff,woff2,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,woff2,svg,webmanifest}'],
+        // Распознавание QR для браузеров без BarcodeDetector нужно только кассе и только с сетью (код проверяет сервер):
+        // остальным пользователям его заранее не скачиваем.
+        globIgnores: ['**/jsQR-*.js'],
+        // Переходы на адреса сервера (фото чека в новой вкладке, страницы оплаты) Service Worker не подменяет
+        // страницей приложения. Ответы API он не кэширует вовсе: в них личные данные.
+        navigateFallbackDenylist: [/^\/v1\//, /^\/pay\//],
       },
       manifest: {
         id: '/',
@@ -30,9 +38,11 @@ export default defineConfig({
     }),
   ],
   server: {
+    // В dev /v1 и /pay идут на сервер LanWash. LANWASH_API_PROXY — другой сервер, например тестовый стенд.
     proxy: {
-      '/v1': { target: 'https://lanwash.ru', changeOrigin: true },
-      '/pay': { target: 'https://lanwash.ru', changeOrigin: true },
+      // Со слешем: иначе '/pay' перехватил бы и страницу приложения /payments/<id>.
+      '/v1/': { target: apiProxy, changeOrigin: true },
+      '/pay/': { target: apiProxy, changeOrigin: true },
     },
   },
 })
