@@ -4,7 +4,17 @@ import type { AppSnapshot, Role, User } from '../api/types'
 import { roleTitle } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { Brand } from './ui'
-import { CalendarDays, Flag, Groups, Insights, Inventory, LocalCarWash, MapPin, Receipt, Today, UserRound, Wallet } from './Icon'
+import CalendarDays from './icons/CalendarDays'
+import Flag from './icons/Flag'
+import Groups from './icons/Groups'
+import Insights from './icons/Insights'
+import Inventory from './icons/Inventory'
+import LocalCarWash from './icons/LocalCarWash'
+import MapPin from './icons/MapPin'
+import Receipt from './icons/Receipt'
+import Today from './icons/Today'
+import UserRound from './icons/UserRound'
+import Wallet from './icons/Wallet'
 
 type Destination = {
   to: string

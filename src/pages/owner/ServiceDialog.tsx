@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../../api/client'
 import type { Service } from '../../api/types'
-import { Info } from '../../components/Icon'
+import Info from '../../components/icons/Info'
 import { Button, Dialog, ErrorMessage, useToast } from '../../components/ui'
 import { textLength } from '../../domain/validation'
 import { useAction } from '../../hooks/useAction'

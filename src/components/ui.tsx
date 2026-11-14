@@ -1,6 +1,7 @@
 import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
-import { LoaderCircle, X } from './Icon'
+import LoaderCircle from './icons/LoaderCircle'
+import X from './icons/X'
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (

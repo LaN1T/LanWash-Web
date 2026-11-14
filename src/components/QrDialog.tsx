@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Download, Share2 } from './Icon'
+import Download from './icons/Download'
+import Share2 from './icons/Share2'
 import QRCode from 'qrcode'
 import { Button, Dialog, ErrorMessage } from './ui'
 import { useClientPass } from '../hooks/useClientPass'

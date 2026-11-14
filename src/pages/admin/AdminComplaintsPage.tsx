@@ -6,7 +6,10 @@ import { useSession } from '../../auth/AuthContext'
 import { useAction } from '../../hooks/useAction'
 import { relativeDayTime } from '../../domain/time'
 import { Button, ConfirmDialog, EmptyState, ErrorMessage, StatusPill, useToast } from '../../components/ui'
-import { Check, Flag, LocalCarWash, TaskAlt } from '../../components/Icon'
+import Check from '../../components/icons/Check'
+import Flag from '../../components/icons/Flag'
+import LocalCarWash from '../../components/icons/LocalCarWash'
+import TaskAlt from '../../components/icons/TaskAlt'
 
 export default function AdminComplaintsPage() {
   const { snapshot } = useSession()

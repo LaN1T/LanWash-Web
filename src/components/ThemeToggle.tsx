@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Moon, Sun } from './Icon'
+import Moon from './icons/Moon'
+import Sun from './icons/Sun'
 import { setThemeMode } from '../utils/theme'
 
 export default function ThemeToggle() {

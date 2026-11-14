@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../../api/client'
 import type { LoyaltyRules } from '../../api/types'
-import { Info } from '../../components/Icon'
+import Info from '../../components/icons/Info'
 import { Button, Dialog, ErrorMessage, useToast } from '../../components/ui'
 import { DAY_MILLIS, plural } from '../../domain/time'
 import { useAction } from '../../hooks/useAction'

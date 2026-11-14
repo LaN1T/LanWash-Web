@@ -3,7 +3,7 @@ import type { FocusEvent } from 'react'
 import type { MapPin } from '../../components/YandexMap'
 import YandexMap from '../../components/YandexMap'
 import { Field } from '../../components/ui'
-import { Map as MapIcon } from '../../components/Icon'
+import MapIcon from '../../components/icons/Map'
 
 export type Point = { latitude: number; longitude: number }
 

@@ -6,7 +6,15 @@ import { applicationStatusTitle } from '../../api/types'
 import { textLength } from '../../domain/validation'
 import { formatPhone } from '../../utils/format'
 import { Dialog, StatusPill, useToast } from '../../components/ui'
-import { ArrowForward, ArrowLeft, Copy, EyeOff, ImageIcon, Info, LoaderCircle, Public, Warning } from '../../components/Icon'
+import ArrowForward from '../../components/icons/ArrowForward'
+import ArrowLeft from '../../components/icons/ArrowLeft'
+import Copy from '../../components/icons/Copy'
+import EyeOff from '../../components/icons/EyeOff'
+import ImageIcon from '../../components/icons/ImageIcon'
+import Info from '../../components/icons/Info'
+import LoaderCircle from '../../components/icons/LoaderCircle'
+import Public from '../../components/icons/Public'
+import Warning from '../../components/icons/Warning'
 
 /** Обрезка по символам, а не по UTF-16: сервер считает длину в символах. */
 export function limitText(value: string, max: number) {

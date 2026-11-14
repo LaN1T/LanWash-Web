@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Car, ChevronDown, Plus } from './Icon'
+import Car from './icons/Car'
+import ChevronDown from './icons/ChevronDown'
+import Plus from './icons/Plus'
 import { carBrands, carCatalog, isValidPlate, normalizePlate, validRegionCodes } from '../utils/cars'
 import { Button, Field } from './ui'
 import PlateInput from './PlateInput'

@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Copy, Eye, EyeOff } from '../../components/Icon'
+import Copy from '../../components/icons/Copy'
+import Eye from '../../components/icons/Eye'
+import EyeOff from '../../components/icons/EyeOff'
 import { useToast } from '../../components/ui'
 import { formatPhone } from '../../utils/format'
 import '../../styles/business.css'

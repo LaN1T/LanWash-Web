@@ -4,7 +4,10 @@ import { api } from '../../api/client'
 import type { WashApplication } from '../../api/types'
 import { useAction } from '../../hooks/useAction'
 import { Button, Dialog, ErrorMessage, Field, useToast } from '../../components/ui'
-import { Check, LocalCarWash, Storefront, UserRound } from '../../components/Icon'
+import Check from '../../components/icons/Check'
+import LocalCarWash from '../../components/icons/LocalCarWash'
+import Storefront from '../../components/icons/Storefront'
+import UserRound from '../../components/icons/UserRound'
 import { digits, lengthWithin, limitText, TextAreaField } from './parts'
 
 /** Модератор исправляет заявку до решения, если заявитель ошибся: лимиты — как на сервере. */

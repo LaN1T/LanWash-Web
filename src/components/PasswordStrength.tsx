@@ -1,4 +1,5 @@
-import { CheckCircle, RadioButtonUnchecked } from './Icon'
+import CheckCircle from './icons/CheckCircle'
+import RadioButtonUnchecked from './icons/RadioButtonUnchecked'
 
 export function passwordScore(password: string) {
   if (!password) return 0

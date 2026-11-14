@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type jsQR from 'jsqr'
-import { Camera, LoaderCircle, NoPhoto } from '../../components/Icon'
+import Camera from '../../components/icons/Camera'
+import LoaderCircle from '../../components/icons/LoaderCircle'
+import NoPhoto from '../../components/icons/NoPhoto'
 import { Button } from '../../components/ui'
 
 type CameraStatus = 'starting' | 'active' | 'denied' | 'missing' | 'busy' | 'insecure' | 'unsupported' | 'failed'

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Crosshair } from './Icon'
+import Crosshair from './icons/Crosshair'
 import { mediaUrl } from '../api/media'
 
 // У JS API 3 Яндекс Карт нет пакета типов: API подключается скриптом, объекты карты — any.
