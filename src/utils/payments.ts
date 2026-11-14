@@ -19,7 +19,9 @@ export function openPayment(payment: Payment, returnTo: string) {
 export function paymentReturnPath(paymentId: string, fallback: string) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(returnKey) ?? 'null') as { id?: string; returnTo?: string } | null
-    if (saved?.id === paymentId && typeof saved.returnTo === 'string' && saved.returnTo.startsWith('/')) return saved.returnTo
+    // Только путь внутри приложения: «//сайт» браузер понял бы как другой сайт.
+    const path = saved?.returnTo
+    if (saved?.id === paymentId && typeof path === 'string' && path.startsWith('/') && !path.startsWith('//')) return path
   } catch {
     // Повреждённое значение — возвращаемся на экран по умолчанию.
   }

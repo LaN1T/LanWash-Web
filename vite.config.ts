@@ -11,7 +11,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'logo-white.png', 'icons/apple-touch-icon.png', 'fonts/manrope.woff2'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,ttf,woff,woff2,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,woff2,svg,webmanifest}'],
+        // Переходы на адреса сервера (фото чека в новой вкладке, страницы оплаты) Service Worker не подменяет
+        // страницей приложения. Ответы API он не кэширует вовсе: в них личные данные.
+        navigateFallbackDenylist: [/^\/v1\//, /^\/pay\//],
       },
       manifest: {
         id: '/',
