@@ -1,39 +1,83 @@
-import { CalendarDays, MapPin, UserRound, Wallet } from './Icon'
 import { NavLink, Outlet } from 'react-router-dom'
-import { Brand } from './ui'
+import type { ComponentType } from 'react'
+import type { AppSnapshot, Role, User } from '../api/types'
+import { roleTitle } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { Brand } from './ui'
+import { CalendarDays, Flag, Groups, Insights, Inventory, LocalCarWash, MapPin, Receipt, Today, UserRound, Wallet } from './Icon'
 
-const navigation = [
-  { to: '/washes', label: 'Мойки', icon: MapPin },
-  { to: '/visits', label: 'Записи', icon: CalendarDays },
-  { to: '/wallet', label: 'Кошелёк', icon: Wallet },
-  { to: '/profile', label: 'Профиль', icon: UserRound },
-]
+type Destination = { to: string; label: string; icon: ComponentType<{ size?: number }>; end?: boolean; badge?: (snapshot: AppSnapshot, user: User) => number }
+
+// Вкладки ролей — как в Android-приложениях: стартовая первая, «Профиль» последняя, у вкладок с работой — счётчики.
+const destinations: Record<Role, Destination[]> = {
+  CLIENT: [
+    { to: '/washes', label: 'Мойки', icon: MapPin },
+    { to: '/visits', label: 'Записи', icon: CalendarDays },
+    { to: '/wallet', label: 'Кошелёк', icon: Wallet },
+  ],
+  OWNER: [
+    { to: '/owner', label: 'Обзор', icon: Insights, end: true },
+    { to: '/owner/washes', label: 'Мойки', icon: LocalCarWash },
+    { to: '/owner/clients', label: 'Клиенты', icon: Groups },
+  ],
+  EMPLOYEE: [
+    { to: '/employee', label: 'Сегодня', icon: Today, end: true },
+    {
+      to: '/employee/receipts', label: 'Чеки', icon: Receipt,
+      badge: (snapshot, user) => snapshot.receiptClaims.filter((claim) => claim.washId === user.washId && claim.approved === null).length,
+    },
+  ],
+  ADMIN: [
+    {
+      to: '/admin/applications', label: 'Заявки', icon: Inventory,
+      badge: (snapshot) => snapshot.washApplications.filter((application) => application.status === 'PENDING').length,
+    },
+    { to: '/admin/washes', label: 'Мойки', icon: LocalCarWash },
+    {
+      to: '/admin/complaints', label: 'Жалобы', icon: Flag,
+      badge: (snapshot) => snapshot.complaints.filter((complaint) => !complaint.resolved).length,
+    },
+  ],
+}
+
+const profile: Destination = { to: '/profile', label: 'Профиль', icon: UserRound }
 
 export default function AppShell() {
-  const { currentUser } = useAuth()
+  const { currentUser, snapshot } = useAuth()
+  if (!currentUser || !snapshot) return null
+  const tabs = destinations[currentUser.role]
+  const count = (tab: Destination) => tab.badge?.(snapshot, currentUser) ?? 0
   return (
     <div className="app-shell">
       <aside className="desktop-sidebar">
-        <NavLink to="/washes" aria-label="LanWash"><Brand /></NavLink>
-        <nav>
-          {navigation.filter((item) => item.to !== '/profile').map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'active' : ''}>
-              <Icon size={21} /><span>{label}</span>
-            </NavLink>
-          ))}
+        <NavLink to={tabs[0].to} aria-label="LanWash"><Brand /></NavLink>
+        {currentUser.role !== 'CLIENT' && <span className="sidebar-role">LanWash Бизнес · {roleTitle[currentUser.role]}</span>}
+        <nav aria-label="Разделы">
+          {tabs.map((tab) => {
+            const Icon = tab.icon
+            const badge = count(tab)
+            return (
+              <NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => isActive ? 'active' : ''}>
+                <Icon size={21} /><span>{tab.label}</span>{badge > 0 && <b className="nav-badge" aria-label={`${badge} новых`}>{badge}</b>}
+              </NavLink>
+            )
+          })}
         </nav>
         <NavLink to="/profile" className={({ isActive }) => `sidebar-profile ${isActive ? 'active' : ''}`}>
-          <UserRound size={22} /><span><strong>Профиль</strong><small>{currentUser?.name}</small></span>
+          <UserRound size={22} /><span><strong>Профиль</strong><small>{currentUser.name}</small></span>
         </NavLink>
       </aside>
       <main className="app-content"><Outlet /></main>
       <nav className="mobile-navigation" aria-label="Основная навигация">
-        {navigation.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'active' : ''}>
-            <Icon size={22} /><span>{label}</span>
-          </NavLink>
-        ))}
+        {[...tabs, profile].map((tab) => {
+          const Icon = tab.icon
+          const badge = count(tab)
+          return (
+            <NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => isActive ? 'active' : ''}>
+              <span className="nav-icon"><Icon size={22} />{badge > 0 && <b className="nav-badge" aria-label={`${badge} новых`}>{badge}</b>}</span><span>{tab.label}</span>
+            </NavLink>
+          )
+        })}
       </nav>
     </div>
   )

@@ -1,6 +1,6 @@
-import { forwardRef } from 'react'
+import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useState } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
-import { LoaderCircle } from './Icon'
+import { LoaderCircle, X } from './Icon'
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
@@ -77,4 +77,91 @@ export function EmptyState({ icon, title, children }: { icon: ReactNode; title: 
       <p>{children}</p>
     </div>
   )
+}
+
+/** Модальное окно: закрывается по Esc и по клику мимо, пока не идёт отправка (`locked`). */
+export function Dialog({ title, description, onClose, locked = false, wide = false, children, labelledBy }: {
+  title?: ReactNode
+  description?: ReactNode
+  onClose: () => void
+  locked?: boolean
+  wide?: boolean
+  children?: ReactNode
+  labelledBy?: string
+}) {
+  const titleId = useId()
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !locked) onClose() }
+    window.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+    }
+  }, [onClose, locked])
+  return (
+    <div className="modal-scrim" role="presentation" onClick={() => { if (!locked) onClose() }}>
+      <section className={`dialog ${wide ? 'dialog-wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={labelledBy ?? (title ? titleId : undefined)}
+        onClick={(event) => event.stopPropagation()}>
+        <button type="button" className="icon-button modal-close" onClick={onClose} disabled={locked} aria-label="Закрыть"><X size={21} /></button>
+        {title && <h2 id={titleId} className="dialog-title">{title}</h2>}
+        {description && <p className="dialog-description">{description}</p>}
+        {children}
+      </section>
+    </div>
+  )
+}
+
+/** Подтверждение необратимого действия: последствия простыми словами и кнопка, которая называет действие. */
+export function ConfirmDialog({ title, children, confirm, danger = false, loading = false, onConfirm, onClose }: {
+  title: string
+  children?: ReactNode
+  confirm: string
+  danger?: boolean
+  loading?: boolean
+  onConfirm: () => void
+  onClose: () => void
+}) {
+  return (
+    <Dialog title={title} onClose={onClose} locked={loading}>
+      {children && <div className="dialog-body">{children}</div>}
+      <div className="dialog-actions">
+        <Button variant="ghost" type="button" onClick={onClose} disabled={loading}>Отмена</Button>
+        <Button variant={danger ? 'danger' : 'primary'} type="button" loading={loading} onClick={onConfirm}>{confirm}</Button>
+      </div>
+    </Dialog>
+  )
+}
+
+export function StatusPill({ tone = 'neutral', children }: { tone?: 'neutral' | 'success' | 'warning' | 'error' | 'brand'; children: ReactNode }) {
+  return <span className={`status-pill ${tone === 'neutral' ? '' : tone}`}>{children}</span>
+}
+
+export function SectionHeading({ title, action }: { title: ReactNode; action?: ReactNode }) {
+  return <div className="section-heading"><h2>{title}</h2>{action}</div>
+}
+
+type ToastContextValue = (message: string) => void
+const ToastContext = createContext<ToastContextValue>(() => undefined)
+
+/** Короткое сообщение о результате действия внизу экрана, как snackbar в Android. */
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
+  const show = useCallback((message: string) => setToast({ id: Date.now(), message }), [])
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(null), 3500)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+  return (
+    <ToastContext.Provider value={show}>
+      {children}
+      <div className="toast-region" role="status" aria-live="polite">{toast && <span className="toast" key={toast.id}>{toast.message}</span>}</div>
+    </ToastContext.Provider>
+  )
+}
+
+export function useToast() {
+  return useContext(ToastContext)
 }
