@@ -1,4 +1,4 @@
-import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useState } from 'react'
+import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
 import { LoaderCircle, X } from './Icon'
 
@@ -90,6 +90,7 @@ export function Dialog({ title, description, onClose, locked = false, wide = fal
   labelledBy?: string
 }) {
   const titleId = useId()
+  const pressedOnScrim = useRef(false)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !locked) onClose() }
     window.addEventListener('keydown', onKey)
@@ -101,7 +102,10 @@ export function Dialog({ title, description, onClose, locked = false, wide = fal
     }
   }, [onClose, locked])
   return (
-    <div className="modal-scrim" role="presentation" onClick={() => { if (!locked) onClose() }}>
+    // Закрываем, только если и нажатие, и отпускание пришлись на фон: иначе окно закрылось бы, когда метку
+    // на карте или выделение текста довели до края окна.
+    <div className="modal-scrim" role="presentation" onMouseDown={(event) => { pressedOnScrim.current = event.target === event.currentTarget }}
+      onClick={(event) => { if (!locked && pressedOnScrim.current && event.target === event.currentTarget) onClose() }}>
       <section className={`dialog ${wide ? 'dialog-wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={labelledBy ?? (title ? titleId : undefined)}
         onClick={(event) => event.stopPropagation()}>
         <button type="button" className="icon-button modal-close" onClick={onClose} disabled={locked} aria-label="Закрыть"><X size={21} /></button>

@@ -67,13 +67,15 @@ type Props = {
   onPick?: (point: { latitude: number; longitude: number }) => void
   /** Начальный центр, если меток нет. */
   center?: { latitude: number; longitude: number }
+  /** Текст, если карта не загрузилась. */
+  unavailableText?: string
 }
 
 /**
  * Карта создаётся один раз. Метки обновляются отдельно: опрос сервера, поиск и фильтры не пересоздают карту
  * и не сбрасывают камеру. Камера ставится по первым меткам один раз; дальше её двигает только пользователь.
  */
-export default function YandexMap({ pins, onSelect, picked, onPick, center }: Props) {
+export default function YandexMap({ pins, onSelect, picked, onPick, center, unavailableText }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<any>(null)
   const scheme = useRef<any>(null)
@@ -262,7 +264,7 @@ export default function YandexMap({ pins, onSelect, picked, onPick, center }: Pr
         <button type="button" onClick={locate} disabled={locating} aria-label="Моё местоположение"><Crosshair size={21} className={locating ? 'spin' : ''} /></button>
       </div>
       {locationError && <span className="location-error">{locationError}</span>}
-      {error && <div className="map-unavailable">Не удалось загрузить интерактивную карту. Откройте список моек.</div>}
+      {error && <div className="map-unavailable">{unavailableText ?? 'Не удалось загрузить интерактивную карту. Откройте список моек.'}</div>}
     </div>
   )
 }

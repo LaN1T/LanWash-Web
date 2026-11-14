@@ -48,6 +48,7 @@
   --success-soft: #16352a;
   --error: #ffb4ab;
   --error-soft: #4e2626;
+  --warning: #f2c57c;
 }
 
 * { box-sizing: border-box; }
@@ -85,7 +86,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 
 .field { display: grid; gap: 7px; }
 .field-label { font-size: 13px; font-weight: 650; color: var(--text); }
-.field-control { display: flex; align-items: center; min-height: 56px; border-radius: 16px; background: var(--surface-soft); border: 1.5px solid transparent; transition: border-color .18s, background .18s; }
+.field-control { min-width: 0; display: flex; align-items: center; min-height: 56px; border-radius: 16px; background: var(--surface-soft); border: 1.5px solid transparent; transition: border-color .18s, background .18s; }
 .field-control:focus-within { background: var(--surface); border-color: var(--brand); }
 .field-control input { min-width: 0; flex: 1; height: 53px; border: 0; outline: 0; background: transparent; color: var(--text); padding: 0 14px; }
 .field-icon { display: flex; color: var(--muted); padding-left: 15px; }
