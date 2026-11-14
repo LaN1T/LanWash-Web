@@ -40,10 +40,11 @@ export default function WashesPage() {
   }, [snapshot, query, filter])
   const openWash = useCallback((washId: string) => navigate(`/washes/${washId}`), [navigate])
   const mapWashes = useMemo(() => filter === 'all' && !query ? snapshot?.washes ?? [] : washes, [snapshot, washes, filter, query])
+  const pins = useMemo(() => mapWashes.map((wash) => ({ id: wash.id, latitude: wash.latitude, longitude: wash.longitude, title: `${wash.name}, ${wash.address}`, logoPath: wash.logoPath })), [mapWashes])
 
   return (
     <section className="map-page">
-      <YandexMap washes={mapWashes} onSelect={openWash} />
+      <YandexMap pins={pins} onSelect={openWash} />
       <div className="map-toolbar">
         <label className="map-search"><Search size={20} /><input value={query} onChange={(event) => { setQuery(event.target.value); setListOpen(true) }} placeholder="Название или адрес" aria-label="Поиск мойки" /></label>
         <button className="map-list-button" onClick={() => setListOpen(true)}><List size={20} /><span>Список</span><b>{washes.length}</b></button>
