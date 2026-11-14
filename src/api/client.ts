@@ -1,5 +1,6 @@
 import type {
   Appointment,
+  Car,
   AppSnapshot,
   AuthResponse,
   CashierChannel,
@@ -134,7 +135,7 @@ export const api = {
 
   // ---- Клиент ----
   addCar(brand: string, model: string, plate: string, region: string) {
-    return request<unknown>('/v1/cars', json('POST', { brand, model, plate, region }))
+    return request<Car>('/v1/cars', json('POST', { brand, model, plate, region }))
   },
   setDefaultCar(carId: string) {
     return request<{ ok: boolean }>(`/v1/cars/${id(carId)}/default`, json('POST'))

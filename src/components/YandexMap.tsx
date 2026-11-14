@@ -69,13 +69,17 @@ type Props = {
   center?: { latitude: number; longitude: number }
   /** Текст, если карта не загрузилась. */
   unavailableText?: string
+  /** Выбранная метка: подсвечивается, камера плавно переходит к ней (как в Android). */
+  selectedId?: string | null
+  /** «Моё местоположение» нашло точку — для расстояний до моек. */
+  onLocate?: (point: { latitude: number; longitude: number }) => void
 }
 
 /**
  * Карта создаётся один раз. Метки обновляются отдельно: опрос сервера, поиск и фильтры не пересоздают карту
  * и не сбрасывают камеру. Камера ставится по первым меткам один раз; дальше её двигает только пользователь.
  */
-export default function YandexMap({ pins, onSelect, picked, onPick, center, unavailableText }: Props) {
+export default function YandexMap({ pins, onSelect, picked, onPick, center, unavailableText, selectedId, onLocate }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<any>(null)
   const scheme = useRef<any>(null)
@@ -185,6 +189,18 @@ export default function YandexMap({ pins, onSelect, picked, onPick, center, unav
     }
   }, [ready, pins, center])
 
+  // Выбранная мойка: подсветка метки и переход камеры к ней. Камера двигается только при смене выбора, а не при опросе.
+  useEffect(() => {
+    if (!ready || !map.current) return
+    for (const [id, entry] of markers.current) entry.element.classList.toggle('selected', id === selectedId)
+  }, [ready, pins, selectedId])
+  useEffect(() => {
+    if (!ready || !map.current || !selectedId) return
+    const entry = markers.current.get(selectedId)
+    if (!entry) return
+    map.current.setLocation({ center: [entry.pin.longitude, entry.pin.latitude], zoom: Math.max(map.current.zoom ?? 14, 14), duration: 300 })
+  }, [ready, selectedId])
+
   // Точка, выбранная администратором: перетаскиваемая метка.
   useEffect(() => {
     if (!ready || !map.current) return
@@ -234,6 +250,7 @@ export default function YandexMap({ pins, onSelect, picked, onPick, center, unav
       setLocating(false)
       if (!map.current) return
       const point: LngLat = [coords.longitude, coords.latitude]
+      onLocate?.({ latitude: coords.latitude, longitude: coords.longitude })
       if (userMarker.current) {
         userMarker.current.update({ coordinates: point })
       } else {

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { api } from '../../api/client'
 import type { Review, Wash } from '../../api/types'
 import { useNow } from '../../hooks/useNow'
@@ -64,9 +63,8 @@ export default function ReviewsSection({ wash, userId, canReview, onSaved }: { w
         <div className="surface review-empty"><span className="client-icon-tile"><Reviews size={22} /></span><strong>Пока нет отзывов — станьте первым</strong></div>
       )}
       {visible.length > 0 && <div className="review-list">{visible.map((review) => <ReviewCard key={review.id} review={review} mine={review.id === mine?.id} />)}</div>}
-      {/* Карточка мойки лежит в своём слое под нижней панелью — окно выносим наверх документа. */}
-      {writing && createPortal(<ReviewDialog washId={wash.id} washName={wash.name} userId={userId} previous={mine} onClose={() => setWriting(false)}
-        onSaved={() => { retry(); onSaved?.() }} />, document.body)}
+      {writing && <ReviewDialog washId={wash.id} washName={wash.name} userId={userId} previous={mine} onClose={() => setWriting(false)}
+        onSaved={() => { retry(); onSaved?.() }} />}
     </section>
   )
 }

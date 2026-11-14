@@ -1,5 +1,6 @@
 import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import LoaderCircle from './icons/LoaderCircle'
 import X from './icons/X'
 
@@ -102,9 +103,10 @@ export function Dialog({ title, description, onClose, locked = false, wide = fal
       document.body.style.overflow = overflow
     }
   }, [onClose, locked])
-  return (
-    // Закрываем, только если и нажатие, и отпускание пришлись на фон: иначе окно закрылось бы, когда метку
-    // на карте или выделение текста довели до края окна.
+  // Окно — в конце body: внутри блока со своим z-index оно уходило бы под нижние панели.
+  // Закрываем, только если и нажатие, и отпускание пришлись на фон: иначе окно закрылось бы, когда метку
+  // на карте или выделение текста довели до края окна.
+  return createPortal(
     <div className="modal-scrim" role="presentation" onMouseDown={(event) => { pressedOnScrim.current = event.target === event.currentTarget }}
       onClick={(event) => { if (!locked && pressedOnScrim.current && event.target === event.currentTarget) onClose() }}>
       <section className={`dialog ${wide ? 'dialog-wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={labelledBy ?? (title ? titleId : undefined)}
@@ -114,7 +116,8 @@ export function Dialog({ title, description, onClose, locked = false, wide = fal
         {description && <p className="dialog-description">{description}</p>}
         {children}
       </section>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

@@ -14,6 +14,11 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener) }
 }
 
+/** Местоположение, найденное кнопкой «Моё местоположение» на карте. */
+export function rememberLocation(point: Point) {
+  update(point)
+}
+
 function update(point: Point) {
   lastKnown = point
   listeners.forEach((listener) => listener())

@@ -23,7 +23,7 @@ import QrDialog from '../components/QrDialog'
 import { AppointmentQrDetails, Note, WashLogo } from '../components/client/parts'
 import { distanceLabel, ratingText, shortWashName, washCount } from '../components/client/format'
 import { useFavorites } from '../components/client/favorites'
-import { shownDistanceKm, useUserLocation, washDistanceKm } from '../components/client/location'
+import { rememberLocation, shownDistanceKm, useUserLocation, washDistanceKm } from '../components/client/location'
 import '../styles/client.css'
 
 type Filter = 'all' | 'near' | 'free' | 'cashback' | 'favorite'
@@ -110,7 +110,7 @@ export default function WashesPage() {
 
   return (
     <section className={`map-page client-screen ${mapAvailable ? '' : 'no-map'}`}>
-      {mapAvailable && <YandexMap pins={pins} onSelect={selectPin} />}
+      {mapAvailable && <YandexMap pins={pins} onSelect={selectPin} selectedId={selectedId} onLocate={rememberLocation} />}
       <div className="map-overlay">
         <div className="map-search-row">
           <form className="map-search" role="search" onSubmit={(event) => { event.preventDefault(); setListOpen(true) }}>

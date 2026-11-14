@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { ComponentType } from 'react'
 import type { AppSnapshot, Role, User } from '../api/types'
@@ -63,6 +64,8 @@ const profile: Destination = { to: '/profile', label: 'Профиль', icon: Us
 export default function AppShell() {
   const { currentUser, snapshot } = useAuth()
   const { pathname } = useLocation()
+  // Новый экран открывается сверху, а не на прокрутке предыдущего.
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   if (!currentUser || !snapshot) return null
   const nested = (tab: Destination) => tab.also?.some((path) => pathname === path || pathname.startsWith(`${path}/`)) ?? false
   const tabs = destinations[currentUser.role]
