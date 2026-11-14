@@ -140,3 +140,43 @@ button.employee-row:hover { background: var(--surface-soft); }
   .employee-metric { padding: 12px; }
   .employee-row { padding-inline: 14px; gap: 11px; }
 }
+
+/* Визит без записи: услуги чипами и переключатели бонусов и абонемента. */
+.employee-walkin-services { display: grid; gap: 10px; }
+.employee-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.employee-chip-button { min-height: 44px; padding: 9px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); font-weight: 650; text-align: left; }
+.employee-chip-button.selected { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-strong); }
+.employee-chip-button:disabled { opacity: .6; }
+.employee-switch-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--surface-soft); cursor: pointer; }
+.employee-switch-row > span:nth-child(2) { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.employee-switch-row small { color: var(--muted); font-size: 12px; }
+.employee-switch-row.disabled { cursor: not-allowed; opacity: .6; }
+.employee-switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; margin: 0; border-radius: 999px; background: var(--outline); appearance: none; cursor: inherit; transition: background .18s; }
+.employee-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #17203340; transition: transform .18s; }
+.employee-switch:checked { background: var(--brand); }
+.employee-switch:checked::after { transform: translateX(20px); }
+.employee-switch:focus-visible { outline: 3px solid #2364e455; outline-offset: 2px; }
+
+/* Сканер: камера с рамкой и ручной ввод. */
+.employee-scan-layout { display: grid; gap: 16px; }
+.employee-scan-camera { display: grid; gap: 12px; min-width: 0; }
+.employee-camera { position: relative; overflow: hidden; width: 100%; aspect-ratio: 3 / 4; max-height: min(62dvh, 560px); border-radius: 24px; background: #0b1220; color: #fff; }
+.employee-camera video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; }
+.employee-camera.live video { opacity: 1; }
+.employee-camera-frame { position: absolute; left: 50%; top: 50%; width: min(64%, 260px); aspect-ratio: 1; border: 4px solid #ffffffeb; border-radius: 30px; box-shadow: 0 0 0 100vmax #0b122066; transform: translate(-50%, -50%); }
+.employee-camera.paused .employee-camera-frame { border-color: #ffffff66; }
+.employee-camera-state { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; color: #ffffffe6; text-align: center; font-weight: 650; line-height: 1.5; }
+.employee-camera-state > span { max-width: 340px; }
+.employee-camera-state.busy { background: #0b1220a8; }
+/* Без камеры чёрное окно не занимает пол-экрана: ручной ввод виден сразу. */
+.employee-camera.problem { aspect-ratio: auto; max-height: none; }
+.employee-camera.problem .employee-camera-state { position: relative; inset: auto; padding: 32px 24px; }
+.button.employee-on-dark { min-height: 48px; background: #fff; color: #2364e4; box-shadow: none; }
+.button.employee-on-dark:hover:not(:disabled) { background: #eef3ff; }
+.employee-manual { display: grid; align-content: start; gap: 14px; padding: 20px; }
+.employee-manual form { display: grid; gap: 12px; }
+
+@media (min-width: 760px) {
+  .employee-scan-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); align-items: start; }
+  .employee-camera { aspect-ratio: 4 / 3; }
+}
