@@ -40,8 +40,9 @@ export default defineConfig({
   server: {
     // В dev /v1 и /pay идут на сервер LanWash. LANWASH_API_PROXY — другой сервер, например тестовый стенд.
     proxy: {
-      '/v1': { target: apiProxy, changeOrigin: true },
-      '/pay': { target: apiProxy, changeOrigin: true },
+      // Со слешем: иначе '/pay' перехватил бы и страницу приложения /payments/<id>.
+      '/v1/': { target: apiProxy, changeOrigin: true },
+      '/pay/': { target: apiProxy, changeOrigin: true },
     },
   },
 })
