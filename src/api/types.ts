@@ -1,4 +1,14 @@
+// Модели ответа API. Совпадают с моделями Android-приложения (domain/Models.kt): одинаковые поля и значения.
+// Сервер может добавлять поля — лишние игнорируются.
+
 export type Role = 'CLIENT' | 'OWNER' | 'EMPLOYEE' | 'ADMIN'
+
+export const roleTitle: Record<Role, string> = {
+  CLIENT: 'Клиент',
+  OWNER: 'Владелец',
+  EMPLOYEE: 'Сотрудник',
+  ADMIN: 'Администратор',
+}
 
 export type User = {
   id: string
@@ -22,10 +32,22 @@ export type Wash = {
   reviewCount: number
   distanceKm: number
   hours: string
+  published: boolean
   open: boolean
   logoPath: string | null
   description: string
   coverPath: string | null
+}
+
+export type Review = {
+  id: string
+  washId: string
+  author: string
+  rating: number
+  createdAt: number
+  text: string
+  /** Заполнен только у собственного отзыва клиента. */
+  userId: string | null
 }
 
 export type Service = {
@@ -49,24 +71,46 @@ export type Car = {
   isDefault: boolean
 }
 
+export type AppointmentStatus = 'EXPECTED' | 'COMPLETED' | 'CANCELLED'
+
+export const appointmentStatusTitle: Record<AppointmentStatus, string> = {
+  EXPECTED: 'Ожидается',
+  COMPLETED: 'Завершено',
+  CANCELLED: 'Отменено',
+}
+
+/** Причина отмены записи. Пустая строка — запись отменена до появления причин. */
+export type CancelReason = '' | 'CLIENT' | 'WASH' | 'NO_SHOW' | 'EXPIRED'
+
+/** Без отметки «Заехал в бокс» запись отменяется через столько минут после начала. */
+export const NO_SHOW_MINUTES = 20
+
+export type BookedService = { id: string; name: string; price: number }
+
 export type Appointment = {
   id: string
   userId: string
   washId: string
   carId: string
   serviceIds: string[]
-  serviceQuotes: { id: string; name: string; price: number }[]
   startAt: number
   durationMinutes: number
   total: number
   bonusSpend: number
   cashback: number
-  status: 'EXPECTED' | 'COMPLETED' | 'CANCELLED'
+  status: AppointmentStatus
   post: number
+  completedAt: number | null
+  serviceQuotes: BookedService[]
   carTitle: string
   carPlate: string
   carRegion: string
   subscriptionId: string | null
+  loyaltyRulesQuote: LoyaltyRules | null
+  /** Когда сотрудник отметил «Заехал в бокс». */
+  arrivedAt: number | null
+  cancelReason: CancelReason
+  /** Визит без записи по личному QR клиента: без поста и автомобиля. */
   walkIn: boolean
 }
 
@@ -80,6 +124,56 @@ export type BonusLot = {
   createdAt: number
 }
 
+export type OperationType = 'CASHBACK' | 'SPEND' | 'EXPIRED' | 'PAYMENT' | 'TOP_UP'
+
+export const operationTitle: Record<OperationType, string> = {
+  CASHBACK: 'Кешбэк',
+  SPEND: 'Списание бонусов',
+  EXPIRED: 'Срок истёк',
+  PAYMENT: 'Оплата',
+  TOP_UP: 'Пополнение',
+}
+
+export type PaymentChannel =
+  | 'UNKNOWN'
+  | 'APPLICATION'
+  | 'TERMINAL'
+  | 'CASHIER'
+  | 'CASH'
+  | 'CASHIER_CARD'
+  | 'SUBSCRIPTION'
+  | 'RECEIPT'
+  | 'SYSTEM'
+
+export const paymentChannelTitle: Record<PaymentChannel, string> = {
+  UNKNOWN: 'Не указан',
+  APPLICATION: 'Приложение',
+  TERMINAL: 'Терминал',
+  CASHIER: 'Касса',
+  CASH: 'Наличные',
+  CASHIER_CARD: 'Карта на кассе',
+  SUBSCRIPTION: 'Абонемент',
+  RECEIPT: 'Чек',
+  SYSTEM: 'Система',
+}
+
+/** Способы оплаты, которые сотрудник выбирает на кассе. */
+export type CashierChannel = 'CASH' | 'CASHIER_CARD'
+
+export type WalletOperation = {
+  id: string
+  userId: string
+  ownerId: string
+  type: OperationType
+  amount: number
+  createdAt: number
+  description: string
+  sourceId: string
+  washId: string | null
+  actorUserId: string | null
+  paymentChannel: PaymentChannel
+}
+
 export type LoyaltyRules = {
   ownerId: string
   cashbackPercent: number
@@ -87,15 +181,68 @@ export type LoyaltyRules = {
   validityDays: number
 }
 
-export type WalletOperation = {
-  id: string
-  userId: string
-  ownerId: string
-  type: 'CASHBACK' | 'SPEND' | 'EXPIRED' | 'PAYMENT' | 'TOP_UP'
-  amount: number
-  createdAt: number
+export type ApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+export const applicationStatusTitle: Record<ApplicationStatus, string> = {
+  PENDING: 'На рассмотрении',
+  APPROVED: 'Одобрена',
+  REJECTED: 'Отклонена',
+}
+
+export type WashApplicationService = {
+  name: string
+  price: number
   description: string
+  extra: boolean
+  durationMinutes: number
+}
+
+export type WashApplication = {
+  id: string
+  contactName: string
+  phone: string
+  washName: string
+  address: string
+  posts: number
+  services: WashApplicationService[]
+  logoPath: string | null
+  photoPaths: string[]
+  status: ApplicationStatus
+  rejectionReason: string
+  createdAt: number
+  latitude: number | null
+  longitude: number | null
   washId: string | null
+  existingOwnerId: string | null
+  description: string
+  coverPath: string | null
+  /** Заявка одобрена, пароль нового владельца ещё не выдан и не истёк. */
+  credentialsReady: boolean
+}
+
+/** Логин и временный пароль нового владельца. Показываются один раз и хранятся только в памяти. */
+export type OwnerCredentials = { phone: string; temporaryPassword: string }
+
+export type Complaint = {
+  id: string
+  washId: string
+  title: string
+  description: string
+  createdAt: number
+  resolved: boolean
+}
+
+export type Employee = {
+  id: string
+  ownerId: string
+  washId: string
+  name: string
+  position: string
+  active: boolean
+  phone: string
+  userId: string
+  /** Выданный пароль: владелец видит его, пока сотрудник не сменит пароль. */
+  temporaryPassword: string
 }
 
 export type ReceiptClaim = {
@@ -106,6 +253,8 @@ export type ReceiptClaim = {
   createdAt: number
   approved: boolean | null
   photoPath: string | null
+  approvedAt: number | null
+  cashback: number
 }
 
 export type Subscription = {
@@ -114,8 +263,10 @@ export type Subscription = {
   ownerId: string
   title: string
   remainingVisits: number
-  totalVisits: number
   expiresAt: number
+  planId: string | null
+  totalVisits: number
+  /** Абонемент покрывает одну основную услугу без дополнительных не дороже этой суммы, ₽. */
   maxVisitTotal: number
 }
 
@@ -128,9 +279,20 @@ export type SubscriptionPlan = {
   validityDays: number
   maxVisitTotal: number
   active: boolean
+  createdAt: number
 }
 
-export type WashNetwork = { id: string; ownerId: string; name: string; active: boolean }
+export const MAX_ACTIVE_PLANS = 10
+
+export type WashNetwork = {
+  id: string
+  ownerId: string
+  name: string
+  price: number
+  washCount: number
+  createdAt: number
+  active: boolean
+}
 
 export type AppSnapshot = {
   users: User[]
@@ -139,23 +301,57 @@ export type AppSnapshot = {
   cars: Car[]
   appointments: Appointment[]
   bonusLots: BonusLot[]
-  rules: LoyaltyRules[]
   operations: WalletOperation[]
+  rules: LoyaltyRules[]
+  washApplications: WashApplication[]
+  complaints: Complaint[]
+  employees: Employee[]
   receiptClaims: ReceiptClaim[]
   subscriptions: Subscription[]
-  subscriptionPlans: SubscriptionPlan[]
   networks: WashNetwork[]
+  reviews: Review[]
+  subscriptionPlans: SubscriptionPlan[]
   currentUserId: string | null
 }
 
-export type Review = {
-  id: string
-  washId: string
-  author: string
-  rating: number
-  createdAt: number
-  text: string
-  userId: string | null
+/** Страница истории старше снимка: `next` — курсор следующей страницы, `null` — дальше ничего нет. */
+export type HistoryPage<T> = { items: T[]; next: number | null }
+
+/** Личный QR клиента для кассы: `lanwash:pass:<userId>.<ГГГГММДД>.<подпись>`. Хранится только в памяти. */
+export type ClientPass = { code: string; validUntil: number }
+
+/** Клиент по личному QR — для визита без записи на кассе. */
+export type ClientCard = {
+  users: User[]
+  bonusLots: BonusLot[]
+  subscriptions: Subscription[]
+  appointments: Appointment[]
 }
 
-export type AuthResponse = { token: string; user: User; accounts?: User[] }
+/** Расчёт оплаты визита: сервер сверяет его со своим и при расхождении отвечает 409. */
+export type PaymentQuote = {
+  moneyPaid: number
+  bonusSpend: number
+  cashback: number
+  subscription: boolean
+  subscriptionId: string | null
+}
+
+export type PaymentStatus = 'pending' | 'succeeded' | 'canceled'
+
+export type Payment = {
+  id: string
+  kind: 'subscription' | 'network'
+  status: PaymentStatus
+  amount: number
+  description: string
+  confirmationUrl: string
+  provider: string
+  resultId?: string | null
+}
+
+export type SessionInfo = { user: User; csrfToken?: string }
+
+export type AuthResponse = { user?: User; csrfToken?: string; accounts?: User[] }
+
+export type Media = { id: string; path: string }
