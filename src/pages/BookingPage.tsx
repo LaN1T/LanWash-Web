@@ -91,7 +91,7 @@ export default function BookingPage() {
         </section>
         <Button onClick={() => setShowQr(true)}><QrCode size={20} />Показать QR для кассы</Button>
         <div className="success-actions"><Button variant="secondary" onClick={() => navigate('/visits')}>Мои записи</Button><Button variant="ghost" onClick={() => navigate('/washes')}>На карту</Button></div>
-        {showQr && <QrDialog userId={created.userId} name={wash.name} payload={`lanwash:booking:${created.id}`} onClose={() => setShowQr(false)} />}
+        {showQr && <QrDialog name={wash.name} payload={`lanwash:booking:${created.id}`} onClose={() => setShowQr(false)} />}
       </div>
     )
   }

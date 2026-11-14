@@ -43,7 +43,7 @@ export default function VisitsPage() {
           </article>
         })}</div>
       )}
-      {qrVisit && <QrDialog userId={qrVisit.userId} name={snapshot?.washes.find((wash) => wash.id === qrVisit.washId)?.name ?? 'LanWash'} payload={`lanwash:booking:${qrVisit.id}`} onClose={() => setQrId('')} />}
+      {qrVisit && <QrDialog name={snapshot?.washes.find((wash) => wash.id === qrVisit.washId)?.name ?? 'LanWash'} payload={`lanwash:booking:${qrVisit.id}`} onClose={() => setQrId('')} />}
     </div>
   )
 }

@@ -1,27 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AddAPhoto, AddCard, CardMembership, Gift, Hourglass, Lock, Map, Payments, Plus, QrCode, Send, Sparkles, X } from '../components/Icon'
-import QRCode from 'qrcode'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import type { WalletOperation } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { Button, ErrorMessage, Field } from '../components/ui'
 import { formatDateTime, money, number } from '../utils/format'
-
-async function receiptImage(file: File): Promise<Blob> {
-  const url = URL.createObjectURL(file)
-  try {
-    const image = new Image()
-    image.src = url
-    await image.decode()
-    const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(image.naturalWidth * scale)
-    canvas.height = Math.round(image.naturalHeight * scale)
-    canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height)
-    return await new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Не удалось обработать фото')), 'image/jpeg', .88))
-  } finally { URL.revokeObjectURL(url) }
-}
+import { prepareImage } from '../utils/images'
+import QrDialog from '../components/QrDialog'
 
 export default function WalletPage() {
   const { snapshot, currentUser, refresh } = useAuth()
@@ -29,7 +15,6 @@ export default function WalletPage() {
   const [selectedOwner, setSelectedOwner] = useState('')
   const [allOperations, setAllOperations] = useState(false)
   const [showQr, setShowQr] = useState(false)
-  const [qrUrl, setQrUrl] = useState('')
   const [showReceipt, setShowReceipt] = useState(false)
   const [receiptWash, setReceiptWash] = useState('')
   const [amount, setAmount] = useState('')
@@ -42,9 +27,6 @@ export default function WalletPage() {
   useEffect(() => {
     if (!selectedOwner || !owners.includes(selectedOwner)) setSelectedOwner(owners[0] ?? '')
   }, [owners, selectedOwner])
-  useEffect(() => {
-    if (showQr && currentUser) QRCode.toDataURL(`lanwash:client:${currentUser.id}`, { width: 320, margin: 2, color: { dark: '#172033', light: '#ffffff' } }).then(setQrUrl)
-  }, [showQr, currentUser])
 
   if (!snapshot || !currentUser) return null
   const ownerWashes = snapshot.washes.filter((wash) => wash.ownerId === selectedOwner)
@@ -67,7 +49,7 @@ export default function WalletPage() {
     setLoading(true)
     setError('')
     try {
-      const uploaded = photo ? await api.uploadReceiptPhoto(await receiptImage(photo)) : null
+      const uploaded = photo ? await api.uploadMedia('receipt', await prepareImage(photo, 'receipt')) : null
       await api.submitReceipt(receiptWash, value, uploaded?.id)
       await refresh()
       setShowReceipt(false)
@@ -109,7 +91,7 @@ export default function WalletPage() {
 
       <section className="section-block"><h2>Чеки на бонусы</h2><div className="surface receipt-card"><p>Если не записывались, отправьте чек. Мойка подтвердит его и начислит кешбэк.</p>{claims.slice(0, 3).map((claim) => <div className="receipt-row" key={claim.id}><span><strong>{money(claim.amount)} · {snapshot.washes.find((wash) => wash.id === claim.washId)?.name}</strong><small>{formatDateTime(claim.createdAt)}</small></span><span className={`status-pill ${claim.approved === true ? 'success' : claim.approved === false ? 'error' : 'warning'}`}>{claim.approved === true ? 'Принят' : claim.approved === false ? 'Отклонён' : 'На проверке'}</span></div>)}<Button variant="secondary" onClick={() => { setReceiptWash(snapshot.washes[0]?.id ?? ''); setShowReceipt(true) }}><Plus size={19} />Отправить чек</Button></div></section>
 
-      {showQr && <div className="modal-scrim" role="presentation" onClick={() => setShowQr(false)}><section className="qr-dialog" role="dialog" aria-modal="true" aria-label="Личный QR" onClick={(event) => event.stopPropagation()}><button className="icon-button modal-close" onClick={() => setShowQr(false)} aria-label="Закрыть"><X size={21} /></button><h2>Ваш QR для кассы</h2><p>Сотрудник отсканирует код, чтобы найти ваши бонусы и абонементы.</p>{qrUrl && <img src={qrUrl} alt="Личный QR клиента" />}<strong>{currentUser.name}</strong></section></div>}
+      {showQr && <QrDialog name={currentUser.name} onClose={() => setShowQr(false)} />}
       {showReceipt && <div className="modal-scrim" role="presentation" onClick={() => !loading && setShowReceipt(false)}><form className="receipt-dialog" onSubmit={submitReceipt} onClick={(event) => event.stopPropagation()}><button type="button" className="icon-button modal-close" onClick={() => setShowReceipt(false)} aria-label="Закрыть"><X size={21} /></button><h2>Чек на бонусы</h2><p>Выберите мойку и сумму из чека.</p><label className="field"><span className="field-label">Мойка</span><select className="dialog-select" value={receiptWash} onChange={(event) => setReceiptWash(event.target.value)}>{snapshot.washes.map((wash) => <option value={wash.id} key={wash.id}>{wash.name}</option>)}</select></label><Field label="Сумма чека" name="amount" value={amount} onChange={(event) => setAmount(event.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" required /><label className="photo-picker"><AddAPhoto size={20} /><span>{photo ? photo.name : 'Добавить фото чека'}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setPhoto(event.target.files?.[0] ?? null)} /></label><Button type="submit" loading={loading} disabled={!receiptWash || Number(amount) < 1}><Send size={18} />Отправить на проверку</Button></form></div>}
     </div>
   )
