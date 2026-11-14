@@ -12,6 +12,9 @@ export default defineConfig({
       includeAssets: ['favicon.png', 'logo-white.png', 'icons/apple-touch-icon.png', 'fonts/manrope.woff2'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,woff2,svg,webmanifest}'],
+        // Распознавание QR для браузеров без BarcodeDetector нужно только кассе и только с сетью (код проверяет сервер):
+        // остальным пользователям его заранее не скачиваем.
+        globIgnores: ['**/jsQR-*.js'],
         // Переходы на адреса сервера (фото чека в новой вкладке, страницы оплаты) Service Worker не подменяет
         // страницей приложения. Ответы API он не кэширует вовсе: в них личные данные.
         navigateFallbackDenylist: [/^\/v1\//, /^\/pay\//],

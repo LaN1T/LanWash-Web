@@ -32,8 +32,7 @@ export default function WalkInDialog({ snapshot, washId, client, now, loading, e
   const [extraIds, setExtraIds] = useState<string[]>([])
   const [spend, setSpend] = useState(false)
   const [useSubscription, setUseSubscription] = useState(false)
-  const [channel, setChannel] = useState<CashierChannel | null>(null)
-  const [channelError, setChannelError] = useState('')
+  const [channel, setChannel] = useState<CashierChannel>('CASHIER')
   const wash = snapshot.washes.find((item) => item.id === washId)
   if (!wash) return null
 
@@ -55,10 +54,6 @@ export default function WalkInDialog({ snapshot, washId, client, now, loading, e
 
   function confirm() {
     if (!ready) return
-    if (!bySubscription && !channel) {
-      setChannelError('Выберите, как оплатил клиент')
-      return
-    }
     onConfirm({
       serviceIds: selected.map((service) => service.id),
       bonusSpend,
@@ -114,7 +109,7 @@ export default function WalkInDialog({ snapshot, washId, client, now, loading, e
         </SwitchRow>
       )}
       {!bySubscription && (
-        <ChannelPicker value={channel} disabled={loading} error={channelError} onChange={(value) => { setChannel(value); setChannelError('') }} />
+        <ChannelPicker value={channel} disabled={loading} onChange={setChannel} />
       )}
       <PaymentSummary services={selected} bonusSpend={bonusSpend} subscription={bySubscription} moneyPaid={total - bonusSpend} cashback={earned} />
       <ErrorMessage>{error}</ErrorMessage>

@@ -1,8 +1,8 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import type { ReactNode } from 'react'
 import type { Appointment, AppSnapshot, CashierChannel, PaymentQuote } from '../../api/types'
 import { appointmentStatusTitle } from '../../api/types'
-import { Car, CreditCard, Info, Payments, Sparkles, Undo, Update } from '../../components/Icon'
+import { Car, CreditCard, Info, Payments, PointOfSale, Sparkles, Undo, Update } from '../../components/Icon'
 import { Button, ConfirmDialog, Dialog, ErrorMessage, StatusPill } from '../../components/ui'
 import { clockTime, dayKey, relativeDayTime } from '../../domain/time'
 import { money, number } from '../../utils/format'
@@ -20,13 +20,14 @@ export function PlateBadge({ plate, region }: { plate: string; region: string })
 }
 
 const channels: { value: CashierChannel; label: string; icon: ReactNode }[] = [
+  { value: 'CASHIER', label: 'Касса', icon: <PointOfSale size={19} /> },
   { value: 'CASH', label: 'Наличные', icon: <Payments size={19} /> },
   { value: 'CASHIER_CARD', label: 'Карта на кассе', icon: <CreditCard size={19} /> },
 ]
 
-/** «Как оплатили»: способ попадает в журнал операций владельца. */
+/** «Как оплатили» в визите без записи, как в Android: способ попадает в журнал операций владельца. */
 export function ChannelPicker({ value, onChange, error, disabled }: {
-  value: CashierChannel | null
+  value: CashierChannel
   onChange: (value: CashierChannel) => void
   error?: string
   disabled?: boolean
@@ -89,8 +90,6 @@ export function PaymentDialog({ snapshot, appointment, now, loading, error, onCl
   onConfirm: (channel: CashierChannel | null, quote: PaymentQuote) => void
 }) {
   const titleId = useId()
-  const [channel, setChannel] = useState<CashierChannel | null>(null)
-  const [channelError, setChannelError] = useState('')
   const quote = safeQuote(snapshot, appointment, now)
   const subscription = quote?.subscription ?? false
   const client = clientName(snapshot, appointment.userId)
@@ -100,11 +99,8 @@ export function PaymentDialog({ snapshot, appointment, now, loading, error, onCl
 
   function confirm() {
     if (!quote) return
-    if (!quote.subscription && !channel) {
-      setChannelError('Выберите, как оплатил клиент')
-      return
-    }
-    onConfirm(quote.subscription ? null : channel, quote)
+    // Запись, как в Android, проводится через кассу без выбора способа: по абонементу способ не нужен.
+    onConfirm(quote.subscription ? null : 'CASHIER', quote)
   }
 
   return (
@@ -128,10 +124,6 @@ export function PaymentDialog({ snapshot, appointment, now, loading, error, onCl
         <PaymentSummary services={bookedServices(snapshot, appointment)} bonusSpend={quote.bonusSpend} subscription={subscription}
           moneyPaid={quote.moneyPaid} cashback={quote.cashback} />
       ) : <ErrorMessage>Мойка записи не найдена. Обновите страницу.</ErrorMessage>}
-      {quote && !subscription && expected && (
-        <ChannelPicker value={channel} disabled={loading} error={channelError}
-          onChange={(value) => { setChannel(value); setChannelError('') }} />
-      )}
       <p className="employee-hint">{subscription
         ? 'Из абонемента спишется одно посещение. Деньги и бонусы не тратятся.'
         : 'После подтверждения запись завершится, бонусы будут начислены один раз.'}</p>

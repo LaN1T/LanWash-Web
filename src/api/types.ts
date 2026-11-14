@@ -157,8 +157,8 @@ export const paymentChannelTitle: Record<PaymentChannel, string> = {
   SYSTEM: 'Система',
 }
 
-/** Способы оплаты, которые сотрудник выбирает на кассе. */
-export type CashierChannel = 'CASH' | 'CASHIER_CARD'
+/** Способы оплаты на кассе. Запись Android проводит как «Касса»; в визите без записи кассир выбирает из трёх. */
+export type CashierChannel = 'CASHIER' | 'CASH' | 'CASHIER_CARD'
 
 export type WalletOperation = {
   id: string
