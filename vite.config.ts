@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.png', 'logo-white.png', 'icons/apple-touch-icon.png', 'fonts/manrope.ttf'],
+      includeAssets: ['favicon.png', 'logo-white.png', 'icons/apple-touch-icon.png', 'fonts/manrope.woff2'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,ttf,woff,woff2,svg,webmanifest}'],
       },
