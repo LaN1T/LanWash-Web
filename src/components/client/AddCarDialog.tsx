@@ -19,7 +19,7 @@ export default function AddCarDialog({ onClose, onAdded }: { onClose: () => void
   }
 
   return (
-    <Dialog title="Добавить машину" description="Основная машина выбирается при записи." onClose={onClose} locked={loading}>
+    <Dialog className="client-screen" title="Добавить машину" description="Основная машина выбирается при записи." onClose={onClose} locked={loading}>
       <CarForm loading={loading} error={error} onAdd={add} />
     </Dialog>
   )

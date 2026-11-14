@@ -122,7 +122,7 @@ export default function WashDetailsPage() {
         <Link className="button button-primary" to={`/booking/${wash.id}`}>Записаться</Link>
       </footer>
       {shareOpen && (
-        <Dialog title="Поделиться" description={wash.name} onClose={() => setShareOpen(false)}>
+        <Dialog className="client-screen" title="Поделиться" description={wash.name} onClose={() => setShareOpen(false)}>
           <div className="surface-soft group-list share-options">
             <a className="settings-row" href={routeUrl(wash)} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(false)}>
               <Navigation size={21} /><span>Построить маршрут в Яндекс Картах</span><ChevronRight size={20} />

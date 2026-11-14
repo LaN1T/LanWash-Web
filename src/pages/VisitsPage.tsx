@@ -187,7 +187,7 @@ export default function VisitsPage() {
       )}
       {choosingFor && <SubscriptionDialog snapshot={snapshot} userId={currentUser.id} appointment={choosingFor} now={now} onClose={() => setSubscriptionId(null)} />}
       {cancelling && (
-        <ConfirmDialog title={`Отменить запись — ${relativeDayTime(cancelling.startAt, now)}?`} confirm="Отменить запись" danger loading={cancel.loading}
+        <ConfirmDialog className="client-screen" title={`Отменить запись — ${relativeDayTime(cancelling.startAt, now)}?`} confirm="Отменить запись" danger loading={cancel.loading}
           onConfirm={() => void confirmCancel()} onClose={() => { setCancelId(null); cancel.setError('') }}>
           <p>Окно станет доступно другим клиентам. Вы сможете записаться снова.</p>
           {cancelling.bonusSpend > 0 && !cancelling.subscriptionId && <p>{bonuses(cancelling.bonusSpend)} вернутся в кошелёк.</p>}

@@ -90,9 +90,12 @@ export default function ProfilePage() {
   }
 
   async function signOut() {
+    // После выхода — на вход своего приложения: бизнес-роли входят на /business, клиенты — на главной.
+    const target = currentUser.role === 'CLIENT' ? '/' : '/business'
     setLeaving(true)
     try {
       await logout()
+      navigate(target, { replace: true })
     } finally {
       setLeaving(false)
     }
@@ -200,7 +203,7 @@ export default function ProfilePage() {
       {sheet === 'phone' && <PhoneDialog onClose={() => setSheet(null)} />}
       {sheet === 'password' && <PasswordDialog client={client} onClose={() => setSheet(null)} />}
       {sheet === 'about' && (
-        <Dialog onClose={() => setSheet(null)} labelledBy="about-title">
+        <Dialog className="client-screen" onClose={() => setSheet(null)} labelledBy="about-title">
           <div className="about-app">
             <Brand compact />
             <h2 id="about-title">{client ? 'LanWash' : 'LanWash Бизнес'}</h2>
@@ -213,7 +216,7 @@ export default function ProfilePage() {
         </Dialog>
       )}
       {sheet === 'logout' && (
-        <ConfirmDialog title="Выйти из аккаунта?" confirm="Выйти из аккаунта" danger loading={leaving} onConfirm={() => void signOut()} onClose={() => setSheet(null)}>
+        <ConfirmDialog className="client-screen" title="Выйти из аккаунта?" confirm="Выйти из аккаунта" danger loading={leaving} onConfirm={() => void signOut()} onClose={() => setSheet(null)}>
           <p>{client
             ? 'Машины, записи и бонусы сохранены в вашем аккаунте — войти можно снова в любой момент.'
             : 'Данные мойки хранятся на сервере — войти можно снова в любой момент.'}</p>
@@ -221,11 +224,11 @@ export default function ProfilePage() {
       )}
       {deleting && (
         snapshot.appointments.some((item) => item.carId === deleting.id && item.status === 'EXPECTED') ? (
-          <ConfirmDialog title="Удалить машину?" confirm="Открыть записи" onConfirm={() => navigate('/visits')} onClose={() => setDeleteCarId(null)}>
+          <ConfirmDialog className="client-screen" title="Удалить машину?" confirm="Открыть записи" onConfirm={() => navigate('/visits')} onClose={() => setDeleteCarId(null)}>
             <Note tone="warning" icon={<Warning size={20} />}>Сначала отмените активные записи этого автомобиля</Note>
           </ConfirmDialog>
         ) : (
-          <ConfirmDialog title="Удалить машину?" confirm="Удалить" danger loading={carAction.loading} onConfirm={() => void deleteCar(deleting)}
+          <ConfirmDialog className="client-screen" title="Удалить машину?" confirm="Удалить" danger loading={carAction.loading} onConfirm={() => void deleteCar(deleting)}
             onClose={() => { setDeleteCarId(null); carAction.setError('') }}>
             <p>Машина исчезнет из гаража. Данные прошлых визитов сохранятся.</p>
             <div className="appointment-car"><strong>{carTitle(deleting)}</strong><RegistrationPlate plate={deleting.plate} region={deleting.region} /></div>
@@ -281,7 +284,7 @@ function NameDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Dialog title="Изменить имя" onClose={onClose} locked={loading}>
+    <Dialog className="client-screen" title="Изменить имя" onClose={onClose} locked={loading}>
       <form className="dialog-stack" onSubmit={save}>
         <Field label="Имя" name="name" value={name} onChange={(event) => setName(event.target.value.slice(0, 60))} autoComplete="name"
           icon={<UserRound size={20} />} disabled={loading} required error={name && length < 2 ? 'Введите имя от 2 до 60 символов' : undefined} />
@@ -309,7 +312,7 @@ function PhoneDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Dialog title="Изменить телефон" description="Входить в приложение нужно будет по новому номеру." onClose={onClose} locked={loading}>
+    <Dialog className="client-screen" title="Изменить телефон" description="Входить в приложение нужно будет по новому номеру." onClose={onClose} locked={loading}>
       <form className="dialog-stack" onSubmit={save}>
         <Field label="Телефон" name="phone" value={phoneText(phone)} onChange={(event) => setPhone(phoneDigits(event.target.value))} inputMode="tel"
           autoComplete="tel" placeholder="+7 (___) ___-__-__" icon={<Phone size={20} />} disabled={loading} required />
@@ -340,7 +343,7 @@ function PasswordDialog({ client, onClose }: { client: boolean; onClose: () => v
   }
 
   return (
-    <Dialog title="Сменить пароль" onClose={onClose} locked={loading}>
+    <Dialog className="client-screen" title="Сменить пароль" onClose={onClose} locked={loading}>
       <form className="dialog-stack" onSubmit={save}>
         <Field label="Текущий пароль" name="currentPassword" type={type} value={current} onChange={(event) => setCurrent(event.target.value)}
           autoComplete="current-password" icon={<Lock size={20} />} disabled={loading} required maxLength={128}

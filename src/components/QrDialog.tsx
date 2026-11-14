@@ -50,7 +50,7 @@ export default function QrDialog({ name, payload, details, onClose }: { name: st
   }
 
   return (
-    <Dialog onClose={onClose} labelledBy="qr-title">
+    <Dialog className="client-screen" onClose={onClose} labelledBy="qr-title">
       <div className="qr-dialog-content">
         <h2 id="qr-title">{personal ? 'Ваш QR для кассы' : 'QR записи'}</h2>
         <p>{personal

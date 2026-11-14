@@ -58,7 +58,7 @@ export default function ReceiptDialog({ snapshot, userId, now, onClose }: { snap
   }
 
   return (
-    <Dialog title="Бонусы по чеку" description="Сотрудник мойки проверит чек и начислит кешбэк по правилам сети." onClose={onClose} locked={loading} wide>
+    <Dialog className="client-screen" title="Бонусы по чеку" description="Сотрудник мойки проверит чек и начислит кешбэк по правилам сети." onClose={onClose} locked={loading} wide>
       <form className="receipt-form" onSubmit={submit}>
         <fieldset disabled={loading}>
           <legend className="field-label">На какой мойке были</legend>

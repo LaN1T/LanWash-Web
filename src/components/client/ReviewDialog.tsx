@@ -53,7 +53,7 @@ export default function ReviewDialog({ washId, washName, userId, previous, onClo
   }
 
   return (
-    <Dialog title="Как прошёл визит?" onClose={onClose} locked={loading}
+    <Dialog className="client-screen" title="Как прошёл визит?" onClose={onClose} locked={loading}
       description={<>{washName}<br />Оценку и отзыв увидят другие гости и мойка. Отзыв можно изменить позже.</>}>
       <form className="review-dialog" onSubmit={submit}>
         <div className="review-rating" role="group" aria-label="Оценка">

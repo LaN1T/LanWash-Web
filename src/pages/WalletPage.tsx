@@ -156,7 +156,7 @@ export default function WalletPage() {
       {allOperations && <OperationsDialog snapshot={snapshot} userId={userId} ownerId={selectedOwner} title={name} onClose={() => setAllOperations(false)} />}
       {receiptOpen && <ReceiptDialog snapshot={snapshot} userId={userId} now={now} onClose={() => setReceiptOpen(false)} />}
       {buying && (
-        <ConfirmDialog title={`Купить абонемент «${buying.title}»?`} confirm={`Купить · ${money(buying.price)}`} loading={purchase.loading}
+        <ConfirmDialog className="client-screen" title={`Купить абонемент «${buying.title}»?`} confirm={`Купить · ${money(buying.price)}`} loading={purchase.loading}
           onConfirm={() => void buy(buying)} onClose={() => setBuyPlanId(null)}>
           <p>
             {money(buying.price)} · {washCount(buying.visits)}. Абонемент действует {buying.validityDays} {plural(buying.validityDays, 'день', 'дня', 'дней')} в
@@ -237,7 +237,7 @@ function OperationsDialog({ snapshot, userId, ownerId, title, onClose }: { snaps
   }
 
   return (
-    <Dialog title="Операции" description={title} onClose={onClose} wide>
+    <Dialog className="client-screen" title="Операции" description={title} onClose={onClose} wide>
       <div className="dialog-stack">
         {all.length === 0 ? <Note>Пока нет бонусных операций</Note>
           : <div className="surface-soft group-list">{all.map((operation) => <OperationRow key={operation.id} snapshot={snapshot} operation={operation} />)}</div>}

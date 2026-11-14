@@ -82,7 +82,7 @@ export function EmptyState({ icon, title, children }: { icon: ReactNode; title: 
 }
 
 /** Модальное окно: закрывается по Esc и по клику мимо, пока не идёт отправка (`locked`). */
-export function Dialog({ title, description, onClose, locked = false, wide = false, children, labelledBy }: {
+export function Dialog({ title, description, onClose, locked = false, wide = false, children, labelledBy, className = '' }: {
   title?: ReactNode
   description?: ReactNode
   onClose: () => void
@@ -90,6 +90,8 @@ export function Dialog({ title, description, onClose, locked = false, wide = fal
   wide?: boolean
   children?: ReactNode
   labelledBy?: string
+  /** Класс окна: окно выводится в конец body, и стили экрана (например .client-screen) нужно передать ему явно. */
+  className?: string
 }) {
   const titleId = useId()
   const pressedOnScrim = useRef(false)
@@ -109,7 +111,7 @@ export function Dialog({ title, description, onClose, locked = false, wide = fal
   return createPortal(
     <div className="modal-scrim" role="presentation" onMouseDown={(event) => { pressedOnScrim.current = event.target === event.currentTarget }}
       onClick={(event) => { if (!locked && pressedOnScrim.current && event.target === event.currentTarget) onClose() }}>
-      <section className={`dialog ${wide ? 'dialog-wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={labelledBy ?? (title ? titleId : undefined)}
+      <section className={`dialog ${wide ? 'dialog-wide' : ''} ${className}`} role="dialog" aria-modal="true" aria-labelledby={labelledBy ?? (title ? titleId : undefined)}
         onClick={(event) => event.stopPropagation()}>
         <button type="button" className="icon-button modal-close" onClick={onClose} disabled={locked} aria-label="Закрыть"><X size={21} /></button>
         {title && <h2 id={titleId} className="dialog-title">{title}</h2>}
@@ -122,7 +124,7 @@ export function Dialog({ title, description, onClose, locked = false, wide = fal
 }
 
 /** Подтверждение необратимого действия: последствия простыми словами и кнопка, которая называет действие. */
-export function ConfirmDialog({ title, children, confirm, danger = false, loading = false, onConfirm, onClose }: {
+export function ConfirmDialog({ title, children, confirm, danger = false, loading = false, onConfirm, onClose, className }: {
   title: string
   children?: ReactNode
   confirm: string
@@ -130,9 +132,10 @@ export function ConfirmDialog({ title, children, confirm, danger = false, loadin
   loading?: boolean
   onConfirm: () => void
   onClose: () => void
+  className?: string
 }) {
   return (
-    <Dialog title={title} onClose={onClose} locked={loading}>
+    <Dialog title={title} onClose={onClose} locked={loading} className={className}>
       {children && <div className="dialog-body">{children}</div>}
       <div className="dialog-actions">
         <Button variant="ghost" type="button" onClick={onClose} disabled={loading}>Отмена</Button>

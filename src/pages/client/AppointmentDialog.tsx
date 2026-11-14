@@ -61,7 +61,7 @@ export default function AppointmentDialog({ snapshot, userId, appointment, now, 
   }
 
   return (
-    <Dialog title={relativeDayTime(appointment.startAt, now)} onClose={onClose} locked={loading}
+    <Dialog className="client-screen" title={relativeDayTime(appointment.startAt, now)} onClose={onClose} locked={loading}
       description={[wash?.name, appointment.post > 0 ? `пост ${appointment.post}` : ''].filter(Boolean).join(' · ')}>
       <div className="appointment-dialog">
         <div className="appointment-badges">
@@ -136,7 +136,7 @@ export function SubscriptionDialog({ snapshot, userId, appointment, now, onClose
   }
 
   return (
-    <Dialog title="Выберите абонемент" onClose={onClose} locked={loading}
+    <Dialog className="client-screen" title="Выберите абонемент" onClose={onClose} locked={loading}
       description="Абонемент покрывает одну основную услугу без дополнительных, не дороже суммы, указанной в абонементе.">
       <div className="dialog-stack">
         <ErrorMessage>{error}</ErrorMessage>
