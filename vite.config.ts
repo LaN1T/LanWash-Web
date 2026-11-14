@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const apiProxy = process.env.LANWASH_API_PROXY || 'https://lanwash.ru'
+
 export default defineConfig({
   plugins: [
     react(),
@@ -30,9 +32,10 @@ export default defineConfig({
     }),
   ],
   server: {
+    // В dev /v1 и /pay идут на сервер LanWash. LANWASH_API_PROXY — другой сервер, например тестовый стенд.
     proxy: {
-      '/v1': { target: 'https://lanwash.ru', changeOrigin: true },
-      '/pay': { target: 'https://lanwash.ru', changeOrigin: true },
+      '/v1': { target: apiProxy, changeOrigin: true },
+      '/pay': { target: apiProxy, changeOrigin: true },
     },
   },
 })
