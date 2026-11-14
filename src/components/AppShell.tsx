@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { ComponentType } from 'react'
 import type { AppSnapshot, Role, User } from '../api/types'
 import { roleTitle } from '../api/types'
@@ -6,7 +6,15 @@ import { useAuth } from '../auth/AuthContext'
 import { Brand } from './ui'
 import { CalendarDays, Flag, Groups, Insights, Inventory, LocalCarWash, MapPin, Receipt, Today, UserRound, Wallet } from './Icon'
 
-type Destination = { to: string; label: string; icon: ComponentType<{ size?: number }>; end?: boolean; badge?: (snapshot: AppSnapshot, user: User) => number }
+type Destination = {
+  to: string
+  label: string
+  icon: ComponentType<{ size?: number }>
+  end?: boolean
+  /** Вложенные экраны, на которых вкладка тоже подсвечена (журнал — из обзора, сеть и заявки — из моек). */
+  also?: string[]
+  badge?: (snapshot: AppSnapshot, user: User) => number
+}
 
 // Вкладки ролей — как в Android-приложениях: стартовая первая, «Профиль» последняя, у вкладок с работой — счётчики.
 const destinations: Record<Role, Destination[]> = {
@@ -16,8 +24,8 @@ const destinations: Record<Role, Destination[]> = {
     { to: '/wallet', label: 'Кошелёк', icon: Wallet },
   ],
   OWNER: [
-    { to: '/owner', label: 'Обзор', icon: Insights, end: true },
-    { to: '/owner/washes', label: 'Мойки', icon: LocalCarWash },
+    { to: '/owner', label: 'Обзор', icon: Insights, end: true, also: ['/owner/journal'] },
+    { to: '/owner/washes', label: 'Мойки', icon: LocalCarWash, also: ['/owner/network', '/owner/applications', '/owner/apply'] },
     { to: '/owner/clients', label: 'Клиенты', icon: Groups },
   ],
   EMPLOYEE: [
@@ -44,7 +52,9 @@ const profile: Destination = { to: '/profile', label: 'Профиль', icon: Us
 
 export default function AppShell() {
   const { currentUser, snapshot } = useAuth()
+  const { pathname } = useLocation()
   if (!currentUser || !snapshot) return null
+  const nested = (tab: Destination) => tab.also?.some((path) => pathname === path || pathname.startsWith(`${path}/`)) ?? false
   const tabs = destinations[currentUser.role]
   const count = (tab: Destination) => tab.badge?.(snapshot, currentUser) ?? 0
   return (
@@ -57,7 +67,7 @@ export default function AppShell() {
             const Icon = tab.icon
             const badge = count(tab)
             return (
-              <NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => isActive ? 'active' : ''}>
+              <NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => isActive || nested(tab) ? 'active' : ''}>
                 <Icon size={21} /><span>{tab.label}</span>{badge > 0 && <b className="nav-badge" aria-label={`${badge} новых`}>{badge}</b>}
               </NavLink>
             )
@@ -73,7 +83,7 @@ export default function AppShell() {
           const Icon = tab.icon
           const badge = count(tab)
           return (
-            <NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => isActive ? 'active' : ''}>
+            <NavLink key={tab.to} to={tab.to} end={tab.end} className={({ isActive }) => isActive || nested(tab) ? 'active' : ''}>
               <span className="nav-icon"><Icon size={22} />{badge > 0 && <b className="nav-badge" aria-label={`${badge} новых`}>{badge}</b>}</span><span>{tab.label}</span>
             </NavLink>
           )

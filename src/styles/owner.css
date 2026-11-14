@@ -49,7 +49,6 @@
 
 .chart-card { display: grid; gap: 16px; padding: 20px; }
 .chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.status-pill.brand { background: var(--brand-soft); color: var(--brand-strong); }
 .week-chart { display: grid; gap: 8px; }
 .week-chart > .muted { font-size: 12px; }
 .week-bars { position: relative; height: 150px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; background: linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat, linear-gradient(color-mix(in srgb, var(--line) 50%, transparent), color-mix(in srgb, var(--line) 50%, transparent)) 0 calc(18px + (100% - 18px) / 2) / 100% 1px no-repeat, linear-gradient(color-mix(in srgb, var(--line) 50%, transparent), color-mix(in srgb, var(--line) 50%, transparent)) 0 18px / 100% 1px no-repeat; }

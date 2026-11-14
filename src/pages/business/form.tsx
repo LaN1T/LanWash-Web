@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { ComponentProps, ReactNode, TextareaHTMLAttributes } from 'react'
 import { Field } from '../../components/ui'
-import { Plus } from '../../components/Icon'
+import { Plus, Remove } from '../../components/Icon'
 import { ACCEPTED_IMAGES } from '../../utils/images'
 import { useObjectUrl } from '../../hooks/useObjectUrl'
 import '../../styles/business.css'
@@ -161,7 +161,7 @@ export function Stepper({ value, min, max, onChange, label, disabled }: {
   return (
     <div className="stepper">
       <button type="button" className="icon-button" aria-label={`${label}: меньше`} disabled={disabled || value <= min}
-        onClick={() => onChange(Math.max(min, value - 1))}><span aria-hidden="true" className="stepper-minus">−</span></button>
+        onClick={() => onChange(Math.max(min, value - 1))}><Remove size={20} /></button>
       <output aria-live="polite" aria-label={label}>{value}</output>
       <button type="button" className="icon-button" aria-label={`${label}: больше`} disabled={disabled || value >= max}
         onClick={() => onChange(Math.min(max, value + 1))}><Plus size={20} /></button>

@@ -107,6 +107,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .status-pill.success { background: var(--success-soft); color: var(--success); }
 .status-pill.warning { background: color-mix(in srgb, var(--warning) 14%, var(--surface)); color: var(--warning); }
 .status-pill.error { background: var(--error-soft); color: var(--error); }
+.status-pill.brand { background: var(--brand-soft); color: var(--brand-strong); }
 
 .auth-page { min-height: 100dvh; background: var(--bg); }
 .app-theme-toggle { position: fixed; z-index: 45; top: 18px; right: 16px; width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--brand); box-shadow: 0 4px 8px #17203320; }

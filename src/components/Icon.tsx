@@ -8,6 +8,7 @@ import hourglassBottomFill1Svg from '../assets/material/hourglass_bottom_fill1.s
 import lockFill1Svg from '../assets/material/lock_fill1.svg?raw'
 import mapFill1Svg from '../assets/material/map_fill1.svg?raw'
 import addFill1Svg from '../assets/material/add_fill1.svg?raw'
+import removeFill1Svg from '../assets/material/remove_fill1.svg?raw'
 import qrCode2Fill1Svg from '../assets/material/qr_code_2_fill1.svg?raw'
 import receiptLongFill1Svg from '../assets/material/receipt_long_fill1.svg?raw'
 import sendFill1Svg from '../assets/material/send_fill1.svg?raw'
@@ -221,3 +222,4 @@ export const FilterList = /* @__PURE__ */ icon(filterListFill1Svg)
 export const MoreVert = /* @__PURE__ */ icon(moreVertFill1Svg)
 export const Sell = /* @__PURE__ */ icon(sellFill1Svg)
 export const NoPhoto = /* @__PURE__ */ icon(noPhotographyFill1Svg)
+export const Remove = /* @__PURE__ */ icon(removeFill1Svg)
