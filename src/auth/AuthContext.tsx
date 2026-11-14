@@ -25,6 +25,9 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+/** Событие окна при выходе и истечении сессии: экраны стирают то, что держали в памяти (выданные пароли и т. п.). */
+export const signedOutEvent = 'lanwash:signed-out'
+
 // Опрос, как в Android (RefreshPolicy): раз в 30 секунд, пока вкладка видна; после ошибок подряд —
 // 1, 2, 4 минуты и потолок 5 минут, со случайным укорочением до 25 %, чтобы клиенты не приходили к поднявшемуся
 // серверу одновременно.
@@ -69,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const generation = useRef(0)
 
   const reset = useCallback(() => {
+    window.dispatchEvent(new Event(signedOutEvent))
     generation.current++
     etag.current = null
     failures.current = 0
