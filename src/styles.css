@@ -533,3 +533,28 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .auth-links p { color: var(--muted); font-size: 12px; }
 .text-link { color: var(--brand); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 .field-hint { margin-top: -6px; color: var(--muted); font-size: 12px; }
+
+.booking-slot-group {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.booking-slot-group > h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.brand-name:has(.brand-suffix) {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.brand-suffix {
+  margin-left: 0;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0;
+}

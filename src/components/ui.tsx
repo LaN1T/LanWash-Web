@@ -4,11 +4,11 @@ import { createPortal } from 'react-dom'
 import LoaderCircle from './icons/LoaderCircle'
 import X from './icons/X'
 
-export function Brand({ compact = false }: { compact?: boolean }) {
+export function Brand({ compact = false, business = false }: { compact?: boolean; business?: boolean }) {
   return (
     <span className="brand">
       <img className="brand-mark" src="/icons/icon-192.png" alt="" />
-      {!compact && <span className="brand-name">LanWash.</span>}
+      {!compact && <span className="brand-name">LanWash.{business && <span className="brand-suffix">Бизнес</span>}</span>}
     </span>
   )
 }

@@ -250,14 +250,21 @@ export default function BookingPage() {
               </div>
               {!wash.open && <Note tone="warning" icon={<Warning size={20} />}>Мойка сейчас недоступна для записи</Note>}
               {wash.open && slots.length === 0 && <Note icon={<CalendarDays size={20} />}>На этот день свободных окон нет — выберите день с зелёной точкой.</Note>}
-              {slots.length > 0 && (
-                <div className="booking-slots" role="radiogroup" aria-label="Время">
-                  {slots.map((slot) => (
-                    <button type="button" role="radio" aria-checked={slot === startAt} key={slot} disabled={loading}
-                      className={slot === startAt ? 'selected' : ''} onClick={() => setStartAt(slot)}>{clockTime(slot)}</button>
-                  ))}
-                </div>
-              )}
+              {slots.length > 0 && [
+                { title: 'Утро', items: slots.filter((slot) => slot < atTime(day, 12)) },
+                { title: 'День', items: slots.filter((slot) => slot >= atTime(day, 12) && slot < atTime(day, 18)) },
+                { title: 'Вечер', items: slots.filter((slot) => slot >= atTime(day, 18)) },
+              ].filter((group) => group.items.length > 0).map((group) => (
+                <section className="booking-slot-group" key={group.title}>
+                  <h3>{group.title}</h3>
+                  <div className="booking-slots" role="radiogroup" aria-label={`${group.title}: время`}>
+                    {group.items.map((slot) => (
+                      <button type="button" role="radio" aria-checked={slot === startAt} key={slot} disabled={loading}
+                        className={slot === startAt ? 'selected' : ''} onClick={() => setStartAt(slot)}>{clockTime(slot)}</button>
+                    ))}
+                  </div>
+                </section>
+              ))}
               <p className="booking-hint">Пост назначит мойка.</p>
             </section>
             {blocked && <Note tone="warning" icon={<Warning size={20} />}>{blocked}</Note>}

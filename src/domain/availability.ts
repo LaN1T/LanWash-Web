@@ -1,5 +1,5 @@
 // Свободное время записи — те же правила, что на сервере (domain/booking.go) и в Android (BookingAvailability):
-// часовые слоты с 8:00 до 21:00, услуги должны закончиться до 22:00, пост — первый свободный из всех постов мойки.
+// слоты каждые 15 минут с 8:00, услуги должны закончиться до 22:00, пост — первый свободный из всех постов мойки.
 // Сервер принимает только такие слоты, поэтому другое время экран не предлагает.
 import type { AppSnapshot, Service, Wash } from '../api/types'
 import { atTime } from './time'
@@ -38,8 +38,8 @@ export function availableSlots(snapshot: AppSnapshot, washId: string, day: strin
   const duration = durationOf(selected)
   const closesAt = atTime(day, CLOSING_HOUR)
   const slots: number[] = []
-  for (let hour = FIRST_SLOT_HOUR; hour < CLOSING_HOUR; hour++) {
-    const start = atTime(day, hour)
+  for (let quarter = 0; quarter < (CLOSING_HOUR - FIRST_SLOT_HOUR) * 4; quarter++) {
+    const start = atTime(day, FIRST_SLOT_HOUR + Math.floor(quarter / 4), (quarter % 4) * 15)
     if (start > now && start + duration * 60_000 <= closesAt && availablePost(snapshot, wash, start, duration) !== 0) slots.push(start)
   }
   return slots

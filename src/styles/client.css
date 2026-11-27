@@ -132,7 +132,6 @@
 
 /* ---- Карточка мойки ---- */
 .wash-details-page .service-row { color: inherit; }
-.wash-details-page .service-row:hover strong { color: var(--brand); }
 .client-screen .wash-description { white-space: pre-line; }
 .client-screen .reviews-block { display: grid; gap: 12px; }
 .client-screen .reviews-block > .section-heading { margin-bottom: 0; }

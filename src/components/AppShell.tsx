@@ -73,7 +73,7 @@ export default function AppShell() {
   return (
     <div className="app-shell">
       <aside className="desktop-sidebar">
-        <NavLink to={tabs[0].to} aria-label="LanWash"><Brand /></NavLink>
+        <NavLink to={tabs[0].to} aria-label="LanWash"><Brand business={currentUser.role !== 'CLIENT'} /></NavLink>
         {currentUser.role !== 'CLIENT' && <span className="sidebar-role">LanWash Бизнес · {roleTitle[currentUser.role]}</span>}
         <nav aria-label="Разделы">
           {tabs.map((tab) => {

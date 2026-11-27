@@ -205,7 +205,10 @@
 .confirm-summary svg { flex-shrink: 0; color: var(--brand); }
 
 @media (min-width: 760px) {
-  .owner-dashboard-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .owner-dashboard-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .owner-now { display: grid; grid-template-rows: auto 1fr; }
+  .owner-now > .group-list { display: flex; flex-direction: column; height: 100%; }
+  .owner-now .now-row { flex: 1; align-content: center; }
   .metric-tile strong { font-size: 24px; }
 }
 @media (min-width: 1240px) {

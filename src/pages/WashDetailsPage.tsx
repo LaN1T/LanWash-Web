@@ -15,7 +15,7 @@ import Heart from '../components/icons/Heart'
 import LocalCarWash from '../components/icons/LocalCarWash'
 import MapIcon from '../components/icons/Map'
 import Navigation from '../components/icons/Navigation'
-import PlusCircle from '../components/icons/PlusCircle'
+import Sparkles from '../components/icons/Sparkles'
 import Send from '../components/icons/Send'
 import Share2 from '../components/icons/Share2'
 import Star from '../components/icons/Star'
@@ -113,8 +113,8 @@ export default function WashDetailsPage() {
           <p>{rules.cashbackPercent}% кешбэка с оплаты деньгами. До {rules.maxSpendPercent}% чека можно оплатить бонусами.</p>
         </section>
         {wash.description.trim() && <p className="wash-description">{wash.description}</p>}
-        <ServiceGroup title="Основные услуги" services={services.filter((item) => !item.extra)} washId={wash.id} />
-        <ServiceGroup title="Дополнительно" services={services.filter((item) => item.extra)} washId={wash.id} />
+        <ServiceGroup title="Основные услуги" services={services.filter((item) => !item.extra)} />
+        <ServiceGroup title="Дополнительно" services={services.filter((item) => item.extra)} />
         <ReviewsSection wash={wash} userId={currentUser.id} canReview={canReview} />
       </main>
       <footer className="wash-bottom-bar">
@@ -149,18 +149,18 @@ function InfoTile({ icon, tone, value, label }: { icon: React.ReactNode; tone: '
   )
 }
 
-function ServiceGroup({ title, services, washId }: { title: string; services: Service[]; washId: string }) {
+function ServiceGroup({ title, services }: { title: string; services: Service[] }) {
   if (services.length === 0) return null
   return (
     <section className="section-block">
       <SectionHeading title={title} />
       <div className="surface service-list">
         {services.map((service) => (
-          <Link className="service-row" key={service.id} to={`/booking/${washId}`} state={service.extra ? undefined : { serviceId: service.id }}>
-            <span className={`service-icon ${service.extra ? '' : 'brand'}`}>{service.extra ? <PlusCircle size={20} /> : <Droplets size={20} />}</span>
+          <div className="service-row" key={service.id}>
+            <span className={`service-icon ${service.extra ? '' : 'brand'}`}>{service.extra ? <Sparkles size={20} /> : <Droplets size={20} />}</span>
             <div><strong>{service.name}</strong><p>{[duration(service.durationMinutes), service.description.trim()].filter(Boolean).join(' · ')}</p></div>
             <b>{service.extra ? '+' : ''}{money(service.price)}</b>
-          </Link>
+          </div>
         ))}
       </div>
     </section>

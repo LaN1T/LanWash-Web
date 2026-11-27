@@ -82,9 +82,9 @@ export default function AuthPage({ app }: { app: AppKind }) {
       <ThemeToggle />
       <section className="auth-hero">
         <img className="auth-watermark" src="/logo-white.png" alt="" />
-        <Brand />
+        <Brand business={business} />
         <div>
-          <h1>{business ? <>LanWash Бизнес</> : signingUp ? 'Регистрация' : <>Чистая машина.<br />Больше выгоды.</>}</h1>
+          {!business && <h1>{signingUp ? 'Регистрация' : <>Чистая машина.<br />Больше выгоды.</>}</h1>}
           <p>{business
             ? 'Для владельцев моек, сотрудников и администратора платформы.'
             : signingUp ? 'Один аккаунт для записей, автомобилей и бонусов.' : 'Мойки рядом, удобная запись и бонусы за каждый визит.'}</p>
