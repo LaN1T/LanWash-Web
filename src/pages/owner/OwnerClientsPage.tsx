@@ -1,39 +1,24 @@
 import { useMemo, useState } from 'react'
-import { MAX_ACTIVE_PLANS } from '../../api/types'
-import type { SubscriptionPlan } from '../../api/types'
+import { Link } from 'react-router-dom'
 import { useSession } from '../../auth/AuthContext'
 import CardMembership from '../../components/icons/CardMembership'
 import Groups from '../../components/icons/Groups'
-import Plus from '../../components/icons/Plus'
 import Search from '../../components/icons/Search'
-import { Button, EmptyState, Field, StatusPill } from '../../components/ui'
-import { plural } from '../../domain/time'
-import { completedVisits, rulesFor, walletBalance } from '../../domain/loyalty'
+import { EmptyState, Field } from '../../components/ui'
+import { DAY_MILLIS, plural } from '../../domain/time'
+import { completedVisits, walletBalance } from '../../domain/loyalty'
 import { useNow } from '../../hooks/useNow'
 import { formatPhone, money, number } from '../../utils/format'
-import { Note } from '../business/form'
-import LoyaltyDialog from './LoyaltyDialog'
-import { dateText, initials, ownerIdOf, ownerWashes } from './OwnerCommon'
-import PlanDialog from './PlanDialog'
+import { BackLink, dateText, initials, ownerIdOf, ownerWashes } from './OwnerCommon'
 
-// Клиенты сети — как OwnerClients в Android, вместе с программой лояльности (OwnerLoyalty) и абонементами (OwnerPlans.kt).
-
-function planTerms(plan: SubscriptionPlan) {
-  return `${plan.visits} ${plural(plan.visits, 'мойка', 'мойки', 'моек')} · ${plan.validityDays} ${plural(plan.validityDays, 'день', 'дня', 'дней')} · мойка до ${money(plan.maxVisitTotal)}`
-}
+// Клиенты сети: контакты, посещения, оплаты, бонусы и активные абонементы.
 
 export default function OwnerClientsPage() {
   const { snapshot, currentUser } = useSession()
   const now = useNow()
   const ownerId = ownerIdOf(currentUser)
-  const rules = rulesFor(snapshot, ownerId)
   const [query, setQuery] = useState('')
-  const [editingRules, setEditingRules] = useState(false)
-  const [planDialog, setPlanDialog] = useState<{ plan: SubscriptionPlan | null } | null>(null)
-
-  const plans = snapshot.subscriptionPlans.filter((plan) => plan.ownerId === ownerId)
-    .sort((a, b) => Number(b.active) - Number(a.active) || a.price - b.price)
-  const onSale = plans.filter((plan) => plan.active).length
+  const [filter, setFilter] = useState<'all' | 'new' | 'regular' | 'risk' | 'subscription' | 'expiring'>('all')
 
   const rows = useMemo(() => {
     const washIds = new Set(ownerWashes(snapshot, ownerId).map((wash) => wash.id))
@@ -57,47 +42,30 @@ export default function OwnerClientsPage() {
 
   const search = query.trim().toLowerCase()
   const digits = search.replace(/\D/g, '')
-  const visible = rows.filter((row) => !search || row.user.name.toLowerCase().includes(search) || row.user.phone.includes(digits || search))
+  const visible = rows.filter((row) => {
+    if (filter === 'new' && row.visits > 1) return false
+    if (filter === 'regular' && row.visits < 3) return false
+    if (filter === 'risk' && (!row.last || row.last >= now - 30 * DAY_MILLIS)) return false
+    if (filter === 'subscription' && row.subscriptions.length === 0) return false
+    if (filter === 'expiring' && !snapshot.bonusLots.some((lot) => lot.userId === row.user.id && lot.ownerId === ownerId && lot.remaining > 0 && lot.expiresAt > now && lot.expiresAt <= now + 7 * DAY_MILLIS)) return false
+    return !search || row.user.name.toLowerCase().includes(search) || row.user.phone.includes(digits || search)
+  })
 
   return (
     <div className="page owner-page">
+      <BackLink to="/owner/manage">Управление</BackLink>
       <header className="page-header">
         <h1>Клиенты</h1>
         <p>Клиентов в сети: {rows.length}</p>
       </header>
 
       <section className="section-block">
-        <button type="button" className="loyalty-card" onClick={() => setEditingRules(true)}>
-          <span className="loyalty-card-head"><strong>Программа лояльности</strong><span>Изменить</span></span>
-          <span className="loyalty-metrics">
-            <span><b>{rules.cashbackPercent}%</b><small>кешбэк</small></span>
-            <span><b>{rules.maxSpendPercent}%</b><small>можно бонусами</small></span>
-            <span><b>{rules.validityDays}</b><small>дней живут</small></span>
-          </span>
-        </button>
-      </section>
-
-      <section className="section-block">
-        <div className="surface plans-card">
-          <div className="plans-head">
-            <h2>Абонементы</h2>
-            <Button variant="secondary" disabled={onSale >= MAX_ACTIVE_PLANS} onClick={() => setPlanDialog({ plan: null })}><Plus size={19} />Новый абонемент</Button>
-          </div>
-          <p className="muted">Клиент покупает абонемент картой в приложении. Абонемент покрывает одну основную услугу без дополнительных, не дороже указанной суммы.</p>
-          {plans.length === 0 && <Note icon={<CardMembership size={20} />}>Абонементов пока нет. Создайте первый — например, «10 базовых моек» за 6 000 ₽ на 30 дней.</Note>}
-          {plans.map((plan) => (
-            <button type="button" className="plan-row" key={plan.id} onClick={() => setPlanDialog({ plan })}>
-              <span className="plan-row-head"><strong>{plan.title}</strong><b>{money(plan.price)}</b></span>
-              <small>{planTerms(plan)}</small>
-              <StatusPill tone={plan.active ? 'success' : 'neutral'}>{plan.active ? 'В продаже' : 'Снят с продажи'}</StatusPill>
-            </button>
-          ))}
-          {onSale >= MAX_ACTIVE_PLANS && <p className="muted">В сети может быть до {MAX_ACTIVE_PLANS} абонементов в продаже.</p>}
-        </div>
-      </section>
-
-      <section className="section-block">
         <h2>Все клиенты</h2>
+        <div className="network-tabs client-filters" role="group" aria-label="Фильтр клиентов">
+          {([
+            ['all', 'Все'], ['new', 'Новые'], ['regular', 'Постоянные'], ['risk', 'Больше 30 дней'], ['subscription', 'С абонементом'], ['expiring', 'Бонусы сгорят'],
+          ] as const).map(([value, label]) => <button type="button" key={value} className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
+        </div>
         <Field label="Имя или телефон" name="clientSearch" type="search" value={query} autoComplete="off" icon={<Search size={20} />}
           onChange={(event) => setQuery(event.target.value)} />
         {visible.length === 0 ? (
@@ -107,7 +75,7 @@ export default function OwnerClientsPage() {
         ) : (
           <div className="client-list">
             {visible.map((row) => (
-              <article className="surface client-card" key={row.user.id}>
+              <Link className="surface client-card" to={`/owner/clients/${row.user.id}`} key={row.user.id}>
                 <div className="employee-head">
                   <span className="employee-avatar" aria-hidden="true">{initials(row.user.name)}</span>
                   <span>
@@ -126,14 +94,12 @@ export default function OwnerClientsPage() {
                     Абонемент «{subscription.title}»: осталось {subscription.remainingVisits} {plural(subscription.remainingVisits, 'мойка', 'мойки', 'моек')} · до {dateText(subscription.expiresAt)}
                   </p>
                 ))}
-              </article>
+              </Link>
             ))}
           </div>
         )}
       </section>
 
-      {editingRules && <LoyaltyDialog rules={rules} onClose={() => setEditingRules(false)} />}
-      {planDialog && <PlanDialog plan={planDialog.plan} onSale={onSale} onClose={() => setPlanDialog(null)} />}
     </div>
   )
 }

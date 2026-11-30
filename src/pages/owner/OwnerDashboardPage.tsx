@@ -1,18 +1,16 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import Car from '../../components/icons/Car'
-import Groups from '../../components/icons/Groups'
-import List from '../../components/icons/List'
 import LocalCarWash from '../../components/icons/LocalCarWash'
 import Receipt from '../../components/icons/Receipt'
-import Sell from '../../components/icons/Sell'
 import { useSession } from '../../auth/AuthContext'
 import { SectionHeading, StatusPill } from '../../components/ui'
 import { DAY_MILLIS, dayKey, plural, startOfDay } from '../../domain/time'
 import { carsInBoxes, completedVisits, freePosts, isReservationActive } from '../../domain/loyalty'
 import { useNow } from '../../hooks/useNow'
 import { money } from '../../utils/format'
-import { activeNetwork, compactMoney, NavRow, OperationRow, ownerIdOf, ownerWashes, PublicationBadge } from './OwnerCommon'
+import { activeNetwork, compactMoney, OperationRow, ownerIdOf, ownerWashes, PublicationBadge } from './OwnerCommon'
+import OwnerAttention from './OwnerAttention'
 
 // Обзор владельца — как OwnerOverview в Android: выручка за неделю, посты «сейчас», визиты по дням,
 // популярные услуги, показатели за 30 дней и переходы к управлению. Выручка — оплаченные деньгами визиты
@@ -33,6 +31,8 @@ export default function OwnerDashboardPage() {
     const monthCutoff = now - 30 * DAY_MILLIS
     const completed = completedVisits(snapshot).filter((visit) => visit.ownerId === ownerId && visit.completedAt >= monthCutoff && visit.completedAt <= now)
     const week = completed.filter((visit) => visit.completedAt >= weekCutoff)
+    const previous = completed.filter((visit) => visit.completedAt < weekCutoff && visit.completedAt >= now - 14 * DAY_MILLIS)
+    const subscriptionWeek = snapshot.appointments.filter((visit) => washIds.has(visit.washId) && visit.status === 'COMPLETED' && (visit.completedAt ?? 0) >= weekCutoff && visit.subscriptionId).length
     const sum = (items: typeof completed) => items.reduce((total, visit) => total + visit.moneyPaid, 0)
     const today = startOfDay(now)
     const days = Array.from({ length: 7 }, (_, index) => today - (6 - index) * DAY_MILLIS + 12 * 60 * 60_000)
@@ -47,6 +47,8 @@ export default function OwnerDashboardPage() {
     const topServices = [...popularity.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4)
     return {
       weekRevenue: sum(week),
+      previousRevenue: sum(previous),
+      subscriptionShare: week.length ? Math.round(subscriptionWeek * 100 / week.length) : 0,
       weekVisits: week.length,
       monthRevenue: sum(completed),
       clients: new Set(completed.map((visit) => visit.userId)).size,
@@ -59,7 +61,7 @@ export default function OwnerDashboardPage() {
 
   const operations = snapshot.operations.filter((operation) => operation.ownerId === ownerId).sort((a, b) => b.createdAt - a.createdAt).slice(0, 5)
   const firstName = currentUser.name.trim().split(/\s+/)[0] ?? ''
-  const teamPath = washes.length === 1 ? `/owner/washes/${washes[0].id}#employees` : '/owner/washes'
+  const trend = data.previousRevenue > 0 ? Math.round((data.weekRevenue - data.previousRevenue) * 100 / data.previousRevenue) : null
 
   return (
     <div className="page owner-page">
@@ -72,11 +74,14 @@ export default function OwnerDashboardPage() {
         <img src="/logo-white.png" alt="" />
         <span>Выручка · 7 дней</span>
         <strong>{money(data.weekRevenue)}</strong>
+        <small className="owner-hero-trend">{trend === null ? (data.weekRevenue > 0 ? 'Выручка появилась за эти 7 дней' : 'За прошлые 7 дней выручки не было') : `${trend >= 0 ? '+' : '−'}${Math.abs(trend)}% к прошлым 7 дням`} · По абонементам {data.subscriptionShare}% визитов</small>
         <div className="owner-hero-chips">
           <span><LocalCarWash size={16} />{data.weekVisits} {plural(data.weekVisits, 'визит', 'визита', 'визитов')}</span>
           <span><Receipt size={16} />Средний чек {money(data.weekVisits > 0 ? Math.floor(data.weekRevenue / data.weekVisits) : 0)}</span>
         </div>
       </section>
+
+      <OwnerAttention />
 
       <div className="owner-dashboard-grid">
         <section className="section-block owner-now">
@@ -160,14 +165,6 @@ export default function OwnerDashboardPage() {
           : <div className="surface group-list">{operations.map((operation) => <OperationRow key={operation.id} operation={operation} snapshot={snapshot} withDay />)}</div>}
       </section>
 
-      <section className="section-block">
-        <h2>Управление</h2>
-        <div className="surface group-list">
-          <NavRow to="/owner/clients" icon={<Sell size={21} />} title="Программа лояльности" subtitle="Кешбэк, списание и срок действия бонусов" />
-          <NavRow to={teamPath} icon={<Groups size={21} />} title="Сотрудники" subtitle="Аккаунты и доступ к мойкам" />
-          <NavRow to="/owner/journal" icon={<List size={21} />} title="Журнал операций" subtitle="Оплаты, бонусы и экспорт CSV" />
-        </div>
-      </section>
     </div>
   )
 }

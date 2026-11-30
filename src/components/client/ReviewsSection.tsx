@@ -94,6 +94,7 @@ function ReviewCard({ review, mine }: { review: Review; mine: boolean }) {
       </header>
       {review.text && <p ref={text} className={expanded ? '' : 'clamped'}>{review.text}</p>}
       {(overflows || expanded) && <button type="button" className="text-action" onClick={() => setExpanded(!expanded)}>{expanded ? 'свернуть' : 'ещё'}</button>}
+      {review.replyText && <div className="client-review-reply"><strong>Ответ владельца</strong><p>{review.replyText}</p></div>}
     </article>
   )
 }

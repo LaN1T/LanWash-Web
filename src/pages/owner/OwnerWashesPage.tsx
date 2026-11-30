@@ -12,7 +12,7 @@ import Plus from '../../components/icons/Plus'
 import { EmptyState, StatusPill } from '../../components/ui'
 import { plural } from '../../domain/time'
 import { money } from '../../utils/format'
-import { activeNetwork, NavRow, networkPrice, ownerIdOf, ownerWashes, PublicationBadge, WashLogo } from './OwnerCommon'
+import { activeNetwork, BackLink, NavRow, networkPrice, ownerIdOf, ownerWashes, PublicationBadge, WashLogo } from './OwnerCommon'
 
 // Мойки сети — как OwnerWashes в Android: список с публикацией, сеть моек, заявки и добавление мойки.
 // Профиль, услуги и сотрудники каждой мойки — на её экране.
@@ -30,12 +30,13 @@ export default function OwnerWashesPage() {
 
   return (
     <div className="page owner-page">
+      <BackLink to="/owner/manage">Управление</BackLink>
       <header className="page-header page-header-row">
         <span>
           <h1>Мойки</h1>
           <p>Услуги и цены вашей сети. Публикацией управляет администратор платформы.</p>
         </span>
-        <Link to="/owner/apply" className="button button-primary header-action" aria-label="Добавить мойку"><Plus size={20} /><span>Добавить мойку</span></Link>
+        <Link to={!network && washes.length > 0 ? '/owner/network' : '/owner/apply'} className="button button-primary header-action" aria-label="Добавить мойку"><Plus size={20} /><span>Добавить мойку</span></Link>
       </header>
 
       {washes.length === 0 ? (
@@ -79,8 +80,8 @@ export default function OwnerWashesPage() {
             <strong>Сеть моек</strong>
             <small>{network
               ? `Сеть «${network.name}» · ${network.washCount} ${plural(network.washCount, 'мойка', 'мойки', 'моек')}`
-              : 'Подключение 1999 ₽ + 999 ₽ за каждый филиал сверх первого'}</small>
-            {!network && published >= 2 && <span className="network-card-cta">Оформить сеть · {money(networkPrice(published))}</span>}
+              : '30 дней бесплатно · затем 1 490 ₽ + 790 ₽ за филиал в месяц'}</small>
+            {!network && published >= 2 && <span className="network-card-cta">Активировать бесплатно · далее {money(networkPrice(published))}/мес.</span>}
           </span>
           <ChevronRight size={22} />
         </Link>

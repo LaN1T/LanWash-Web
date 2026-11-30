@@ -25,11 +25,11 @@ export const ownerIdOf = (user: User) => user.ownerId ?? user.id
 
 export const ownerWashes = (snapshot: AppSnapshot, ownerId: string) => snapshot.washes.filter((wash) => wash.ownerId === ownerId)
 
-export const activeNetwork = (snapshot: AppSnapshot, ownerId: string) =>
-  snapshot.networks.find((network) => network.ownerId === ownerId && network.active) ?? null
+export const activeNetwork = (snapshot: AppSnapshot, ownerId: string, now = Date.now()) =>
+  snapshot.networks.find((network) => network.ownerId === ownerId && network.active && (!network.validUntil || network.validUntil > now)) ?? null
 
-/** Цена подключения сети — как domain.NetworkPrice на сервере: 1999 ₽ + 999 ₽ за каждую опубликованную мойку сверх первой. */
-export const networkPrice = (washCount: number) => 1999 + 999 * (washCount - 1)
+/** Месячный тариф: 1490 ₽ за первую мойку и 790 ₽ за каждую следующую. */
+export const networkPrice = (washCount: number) => 1490 + 790 * Math.max(0, washCount - 1)
 
 /** «12 февраля 2027» по Москве — без «г.», как dateText в Android: дата часто стоит в конце предложения. */
 export function dateText(time: number) {

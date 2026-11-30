@@ -2,17 +2,16 @@ import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { ComponentType } from 'react'
 import type { AppSnapshot, Role, User } from '../api/types'
-import { roleTitle } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { Brand } from './ui'
 import CalendarDays from './icons/CalendarDays'
 import Flag from './icons/Flag'
-import Groups from './icons/Groups'
 import Insights from './icons/Insights'
 import Inventory from './icons/Inventory'
 import LocalCarWash from './icons/LocalCarWash'
 import MapPin from './icons/MapPin'
 import Receipt from './icons/Receipt'
+import Settings from './icons/Settings'
 import Today from './icons/Today'
 import UserRound from './icons/UserRound'
 import Wallet from './icons/Wallet'
@@ -35,12 +34,13 @@ const destinations: Record<Role, Destination[]> = {
     { to: '/wallet', label: 'Кошелёк', icon: Wallet },
   ],
   OWNER: [
-    { to: '/owner', label: 'Обзор', icon: Insights, end: true, also: ['/owner/journal'] },
-    { to: '/owner/washes', label: 'Мойки', icon: LocalCarWash, also: ['/owner/network', '/owner/applications', '/owner/apply'] },
-    { to: '/owner/clients', label: 'Клиенты', icon: Groups },
+    { to: '/owner', label: 'Обзор', icon: Insights, end: true, also: ['/owner/journal', '/owner/branding'] },
+    { to: '/owner/schedule', label: 'Расписание', icon: CalendarDays },
+    { to: '/owner/manage', label: 'Управление', icon: Settings, also: ['/owner/washes', '/owner/clients', '/owner/manage/loyalty', '/owner/manage/subscriptions', '/owner/branding', '/owner/network', '/owner/applications', '/owner/apply', '/owner/events', '/owner/reviews'] },
   ],
   EMPLOYEE: [
     { to: '/employee', label: 'Сегодня', icon: Today, end: true },
+    { to: '/employee/schedule', label: 'Расписание', icon: CalendarDays },
     {
       to: '/employee/receipts', label: 'Чеки', icon: Receipt,
       badge: (snapshot, user) => snapshot.receiptClaims.filter((claim) => claim.washId === user.washId && claim.approved === null).length,
@@ -52,6 +52,8 @@ const destinations: Record<Role, Destination[]> = {
       badge: (snapshot) => snapshot.washApplications.filter((application) => application.status === 'PENDING').length,
     },
     { to: '/admin/washes', label: 'Мойки', icon: LocalCarWash },
+    { to: '/admin/schedule', label: 'Расписание', icon: CalendarDays },
+    { to: '/admin/invoices', label: 'Счета', icon: Receipt },
     {
       to: '/admin/complaints', label: 'Жалобы', icon: Flag,
       badge: (snapshot) => snapshot.complaints.filter((complaint) => !complaint.resolved).length,
@@ -74,7 +76,6 @@ export default function AppShell() {
     <div className="app-shell">
       <aside className="desktop-sidebar">
         <NavLink to={tabs[0].to} aria-label="LanWash"><Brand business={currentUser.role !== 'CLIENT'} /></NavLink>
-        {currentUser.role !== 'CLIENT' && <span className="sidebar-role">LanWash Бизнес · {roleTitle[currentUser.role]}</span>}
         <nav aria-label="Разделы">
           {tabs.map((tab) => {
             const Icon = tab.icon

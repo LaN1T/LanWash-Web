@@ -15,6 +15,11 @@ import type {
   Review,
   ReceiptClaim,
   Service,
+  ScheduleResponse,
+  ScheduleClientResponse,
+  AvailabilityStatus,
+  NetworkInvoice,
+  WashNetwork,
   SessionInfo,
   SubscriptionPlan,
   User,
@@ -162,6 +167,12 @@ export const api = {
   reviews(washId: string) {
     return request<Review[]>(`/v1/washes/${id(washId)}/reviews`)
   },
+  ownerReviews() {
+    return request<Review[]>('/v1/reviews')
+  },
+  replyReview(reviewId: string, text: string) {
+    return request<Review>(`/v1/reviews/${id(reviewId)}/reply`, json('PUT', { text }))
+  },
   submitReview(washId: string, rating: number, text: string) {
     return request<Review>(`/v1/washes/${id(washId)}/reviews`, json('POST', { rating, text }))
   },
@@ -170,8 +181,17 @@ export const api = {
   startSubscriptionPayment(planId: string) {
     return request<Payment>('/v1/payments', json('POST', { kind: 'subscription', planId }))
   },
-  startNetworkPayment(networkName: string) {
-    return request<Payment>('/v1/payments', json('POST', { kind: 'network', networkName }))
+  activateNetwork(name: string) {
+    return request<WashNetwork>('/v1/network', json('POST', { name }))
+  },
+  createNetworkInvoice(period: 'MONTH' | 'YEAR') {
+    return request<NetworkInvoice>('/v1/network-invoices', json('POST', { period }))
+  },
+  networkInvoices() {
+    return request<NetworkInvoice[]>('/v1/network-invoices')
+  },
+  markNetworkInvoicePaid(invoiceId: string) {
+    return request<NetworkInvoice>(`/v1/network-invoices/${id(invoiceId)}/paid`, json('POST'))
   },
   payment(paymentId: string) {
     return request<Payment>(`/v1/payments/${id(paymentId)}`)
@@ -242,6 +262,26 @@ export const api = {
     const response = await send('/v1/operations.csv')
     if (!response.ok) throw await failure(response)
     return response.blob()
+  },
+
+  // ---- Расписание и доступность сотрудников ----
+  schedule(washId: string, from: string, to: string) {
+    return request<ScheduleResponse>(`/v1/washes/${id(washId)}/schedule?from=${from}&to=${to}`)
+  },
+  scheduleClient(washId: string, phone: string) {
+    return request<ScheduleClientResponse>(`/v1/washes/${id(washId)}/clients?phone=${encodeURIComponent(phone)}`)
+  },
+  createManagedAppointment(washId: string, appointment: { clientId: string; carId: string; serviceIds: string[]; startAt: number; post: number }) {
+    return request<Appointment>(`/v1/washes/${id(washId)}/appointments`, json('POST', appointment))
+  },
+  rescheduleAppointment(appointmentId: string, startAt: number, post: number) {
+    return request<Appointment>(`/v1/appointments/${id(appointmentId)}/time`, json('PATCH', { startAt, post }))
+  },
+  setAvailability(employeeId: string, day: string, status: AvailabilityStatus, note: string, startMinute: number | null, endMinute: number | null) {
+    return request<unknown>(`/v1/employees/${id(employeeId)}/availability`, json('PUT', { day, status, note, startMinute, endMinute }))
+  },
+  deleteAvailability(employeeId: string, day: string) {
+    return request<{ ok: boolean }>(`/v1/employees/${id(employeeId)}/availability/${day}`, json('DELETE'))
   },
 
   // ---- Заявки на подключение мойки ----

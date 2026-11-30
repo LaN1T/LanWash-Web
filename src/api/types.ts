@@ -48,6 +48,9 @@ export type Review = {
   text: string
   /** Заполнен только у собственного отзыва клиента. */
   userId: string | null
+  replyText: string
+  replyAt: number | null
+  replyBy: string
 }
 
 export type Service = {
@@ -245,6 +248,31 @@ export type Employee = {
   temporaryPassword: string
 }
 
+export type AvailabilityStatus = 'AVAILABLE' | 'UNAVAILABLE'
+
+export type EmployeeAvailability = {
+  employeeId: string
+  day: number
+  status: AvailabilityStatus
+  startMinute: number | null
+  endMinute: number | null
+  note: string
+  updatedAt: number
+  updatedBy: string
+}
+
+export type ScheduleResponse = {
+  wash: Wash
+  appointments: Appointment[]
+  employees: Employee[]
+  availability: EmployeeAvailability[]
+  users: User[]
+  cars: Car[]
+  services: Service[]
+}
+
+export type ScheduleClientResponse = { user: User | null; cars: Car[] }
+
 export type ReceiptClaim = {
   id: string
   userId: string
@@ -284,6 +312,8 @@ export type SubscriptionPlan = {
 
 export const MAX_ACTIVE_PLANS = 10
 
+export type NetworkPeriod = 'TRIAL' | 'MONTH' | 'YEAR' | 'ONE_TIME'
+
 export type WashNetwork = {
   id: string
   ownerId: string
@@ -292,6 +322,20 @@ export type WashNetwork = {
   washCount: number
   createdAt: number
   active: boolean
+  validUntil: number
+  billingPeriod: NetworkPeriod
+}
+
+export type NetworkInvoice = {
+  id: string
+  networkId: string
+  ownerId: string
+  period: 'MONTH' | 'YEAR'
+  amount: number
+  washCount: number
+  status: 'REQUESTED' | 'PAID'
+  createdAt: number
+  paidAt: number | null
 }
 
 export type AppSnapshot = {

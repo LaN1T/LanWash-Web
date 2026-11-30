@@ -155,6 +155,9 @@
 .client-screen .review-card p { overflow-wrap: anywhere; white-space: pre-line; }
 .client-screen .review-card p.clamped { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; }
 .client-screen .review-card .text-action { justify-self: start; min-height: 32px; }
+.client-screen .client-review-reply { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; background: var(--brand-soft); }
+.client-screen .client-review-reply strong { font-size: 12px; }
+.client-screen .client-review-reply p { color: var(--muted); font-size: 12px; line-height: 1.55; }
 .review-dialog { display: grid; gap: 16px; }
 .review-rating { display: flex; justify-content: center; gap: 2px; }
 .review-rating button { width: 52px; height: 52px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--outline); }

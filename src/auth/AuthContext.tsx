@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { api, ApiError, apiBase, setCsrfToken } from '../api/client'
 import type { AppSnapshot, AuthResponse, User } from '../api/types'
 import { readStorage, writeStorage } from '../utils/storage'
+import { clearClaimTokens } from '../utils/applications'
 
 /** Какому приложению принадлежит вход: клиентам или мойкам (владелец, сотрудник, администратор). */
 export type AppKind = 'client' | 'business'
@@ -73,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     window.dispatchEvent(new Event(signedOutEvent))
+    clearClaimTokens()
     generation.current++
     etag.current = null
     failures.current = 0

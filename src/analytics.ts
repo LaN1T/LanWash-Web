@@ -6,6 +6,7 @@
  * QR для кассы и данные автомобилей, и ничего из этого не должно попасть в Метрику. Переходы по ссылкам тоже
  * не отслеживаются: скачивание QR — это ссылка с изображением кода. Что собирается, описано в политике
  * конфиденциальности (lanwash.ru/privacy.html, раздел «Cookie»); при изменении настроек обновите её.
+ * После входа владельца, сотрудника или администратора сторонний скрипт не загружается вовсе.
  */
 import { readStorage, writeStorage } from './utils/storage'
 
@@ -48,20 +49,34 @@ export function saveChoice(value: AnalyticsChoice) {
     startMetrika()
     return
   }
-  clearMetrikaData()
-  // Загруженный tag.js выключить нельзя — перезагружаем страницу уже без него.
-  if (started) window.location.reload()
+  stopMetrika()
 }
 
-/** При запуске: согласие есть — счётчик, нет — убираем следы прежнего счётчика (он работал без согласия). */
+function publicAnalyticsPath(pathname: string) {
+  return pathname === '/' || pathname === '/business' || pathname === '/business/apply' || pathname === '/business/applications'
+}
+
+/** Сторонний счётчик работает только на публичных страницах входа и подключения, не в приватных кабинетах. */
+export function syncAnalytics(pathname: string) {
+  if (publicAnalyticsPath(pathname) && readChoice() === 'granted') startMetrika()
+  else stopMetrika()
+}
+
 export function initAnalytics() {
   writeStorage(legacyNoticeKey, null)
-  if (readChoice() === 'granted') startMetrika()
-  else clearMetrikaData()
+  syncAnalytics(window.location.pathname)
+}
+
+function stopMetrika() {
+  clearMetrikaData()
+  if (!started) return
+  // Загруженный tag.js выключить нельзя — перезагружаем страницу уже без него.
+  started = false
+  window.location.reload()
 }
 
 function startMetrika() {
-  if (started) return
+  if (started || !publicAnalyticsPath(window.location.pathname) || readChoice() !== 'granted') return
   started = true
   const ym: Ym =
     window.ym ||

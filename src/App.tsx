@@ -1,12 +1,15 @@
 import { lazy, Suspense, useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import type { Role } from './api/types'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import AppShell from './components/AppShell'
-import { Brand, Button, ErrorMessage, PageLoading, ToastProvider } from './components/ui'
+import { Brand, ErrorMessage, PageLoading, ToastProvider } from './components/ui'
 import AuthPage from './pages/AuthPage'
 import CookieNotice from './components/CookieNotice'
+import ErrorPage from './components/ErrorPage'
+import AppErrorBoundary from './components/AppErrorBoundary'
+import { syncAnalytics } from './analytics'
 
 // Экраны каждой роли грузятся отдельными чанками: клиент не скачивает код кассы и администратора, и наоборот.
 const WashesPage = lazy(() => import('./pages/WashesPage'))
@@ -16,12 +19,20 @@ const VisitsPage = lazy(() => import('./pages/VisitsPage'))
 const WalletPage = lazy(() => import('./pages/WalletPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const PaymentReturnPage = lazy(() => import('./pages/PaymentReturnPage'))
+const SchedulePage = lazy(() => import('./pages/schedule/SchedulePage'))
 const OwnerDashboardPage = lazy(() => import('./pages/owner/OwnerDashboardPage'))
 const OwnerWashesPage = lazy(() => import('./pages/owner/OwnerWashesPage'))
 const OwnerWashPage = lazy(() => import('./pages/owner/OwnerWashPage'))
 const OwnerClientsPage = lazy(() => import('./pages/owner/OwnerClientsPage'))
+const OwnerClientPage = lazy(() => import('./pages/owner/OwnerClientPage'))
 const OwnerJournalPage = lazy(() => import('./pages/owner/OwnerJournalPage'))
 const OwnerNetworkPage = lazy(() => import('./pages/owner/OwnerNetworkPage'))
+const OwnerBrandingPage = lazy(() => import('./pages/owner/OwnerBrandingPage'))
+const OwnerManagePage = lazy(() => import('./pages/owner/OwnerManagePage'))
+const OwnerLoyaltyPage = lazy(() => import('./pages/owner/OwnerLoyaltyPage'))
+const OwnerPlansPage = lazy(() => import('./pages/owner/OwnerPlansPage'))
+const OwnerEventsPage = lazy(() => import('./pages/owner/OwnerEventsPage'))
+const OwnerReviewsPage = lazy(() => import('./pages/owner/OwnerReviewsPage'))
 const ApplyPage = lazy(() => import('./pages/business/ApplyPage'))
 const ApplicationsPage = lazy(() => import('./pages/business/ApplicationsPage'))
 const EmployeeTodayPage = lazy(() => import('./pages/employee/EmployeeTodayPage'))
@@ -31,6 +42,7 @@ const AdminApplicationsPage = lazy(() => import('./pages/admin/AdminApplications
 const AdminApplicationPage = lazy(() => import('./pages/admin/AdminApplicationPage'))
 const AdminWashesPage = lazy(() => import('./pages/admin/AdminWashesPage'))
 const AdminComplaintsPage = lazy(() => import('./pages/admin/AdminComplaintsPage'))
+const AdminInvoicesPage = lazy(() => import('./pages/admin/AdminInvoicesPage'))
 
 export const startRoute: Record<Role, string> = {
   CLIENT: '/washes',
@@ -43,6 +55,8 @@ export const startRoute: Record<Role, string> = {
 function ThemeUrlCleanup() {
   const location = useLocation()
   const navigate = useNavigate()
+
+  useEffect(() => { syncAnalytics(location.pathname) }, [location.pathname])
 
   useEffect(() => {
     const params = new URLSearchParams(location.search)
@@ -71,11 +85,19 @@ function roleRoutes(role: Role) {
     case 'OWNER':
       return <>
         <Route path="/owner" element={page(<OwnerDashboardPage />)} />
+        <Route path="/owner/schedule" element={page(<SchedulePage />)} />
         <Route path="/owner/washes" element={page(<OwnerWashesPage />)} />
         <Route path="/owner/washes/:washId" element={page(<OwnerWashPage />)} />
         <Route path="/owner/clients" element={page(<OwnerClientsPage />)} />
+        <Route path="/owner/clients/:clientId" element={page(<OwnerClientPage />)} />
         <Route path="/owner/journal" element={page(<OwnerJournalPage />)} />
         <Route path="/owner/network" element={page(<OwnerNetworkPage />)} />
+        <Route path="/owner/branding" element={page(<OwnerBrandingPage />)} />
+        <Route path="/owner/manage" element={page(<OwnerManagePage />)} />
+        <Route path="/owner/manage/loyalty" element={page(<OwnerLoyaltyPage />)} />
+        <Route path="/owner/manage/subscriptions" element={page(<OwnerPlansPage />)} />
+        <Route path="/owner/events" element={page(<OwnerEventsPage />)} />
+        <Route path="/owner/reviews" element={page(<OwnerReviewsPage />)} />
         <Route path="/owner/applications" element={page(<ApplicationsPage />)} />
         <Route path="/owner/apply" element={page(<ApplyPage />)} />
         <Route path="/payments/:paymentId" element={page(<PaymentReturnPage />)} />
@@ -83,6 +105,7 @@ function roleRoutes(role: Role) {
     case 'EMPLOYEE':
       return <>
         <Route path="/employee" element={page(<EmployeeTodayPage />)} />
+        <Route path="/employee/schedule" element={page(<SchedulePage />)} />
         <Route path="/employee/receipts" element={page(<EmployeeReceiptsPage />)} />
         <Route path="/employee/scan" element={page(<EmployeeScanPage />)} />
       </>
@@ -91,27 +114,25 @@ function roleRoutes(role: Role) {
         <Route path="/admin/applications" element={page(<AdminApplicationsPage />)} />
         <Route path="/admin/applications/:applicationId" element={page(<AdminApplicationPage />)} />
         <Route path="/admin/washes" element={page(<AdminWashesPage />)} />
+        <Route path="/admin/schedule" element={page(<SchedulePage />)} />
+        <Route path="/admin/invoices" element={page(<AdminInvoicesPage />)} />
         <Route path="/admin/complaints" element={page(<AdminComplaintsPage />)} />
       </>
   }
 }
 
+function routeErrorKind(pathname: string, role: Role) {
+  const required = pathname.startsWith('/owner') ? 'OWNER' : pathname.startsWith('/employee') ? 'EMPLOYEE' : pathname.startsWith('/admin') ? 'ADMIN' : null
+  return required && required !== role ? 'forbidden' : 'not-found'
+}
+
 function Root() {
   const { status, error, currentUser, snapshot, retry } = useAuth()
+  const location = useLocation()
   if (status === 'loading' || (status === 'authenticated' && (!snapshot || !currentUser))) {
     return <div className="app-loading"><Brand /><span>Загружаем LanWash…</span></div>
   }
-  if (status === 'offline') {
-    return (
-      <div className="app-loading app-offline">
-        <Brand />
-        <h1>Не удалось загрузить данные</h1>
-        <p>Проверьте интернет. Если связь есть, сервер может быть временно недоступен.</p>
-        {error && <small>{error}</small>}
-        <Button onClick={retry}>Повторить</Button>
-      </div>
-    )
-  }
+  if (status === 'offline') return <ErrorPage kind="offline" message={error ?? undefined} onRetry={retry} />
   if (status === 'unauthenticated' || !currentUser) {
     return (
       <Routes>
@@ -129,7 +150,7 @@ function Root() {
         <Route element={<AppShell />}>
           {roleRoutes(currentUser.role)}
           <Route path="/profile" element={page(<ProfilePage />)} />
-          <Route path="*" element={<Navigate to={startRoute[currentUser.role]} replace />} />
+          <Route path="*" element={<ErrorPage kind={routeErrorKind(location.pathname, currentUser.role)} />} />
         </Route>
       </Routes>
     </>
@@ -138,12 +159,14 @@ function Root() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ThemeUrlCleanup />
-      <ToastProvider>
-        <AuthProvider><Root /></AuthProvider>
-        <CookieNotice />
-      </ToastProvider>
-    </BrowserRouter>
+    <AppErrorBoundary>
+      <BrowserRouter>
+        <ThemeUrlCleanup />
+        <ToastProvider>
+          <AuthProvider><Root /></AuthProvider>
+          <CookieNotice />
+        </ToastProvider>
+      </BrowserRouter>
+    </AppErrorBoundary>
   )
 }

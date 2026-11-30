@@ -158,6 +158,13 @@ a.admin-row strong { color: var(--brand); }
 .admin-complaint-wash small { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .admin-complaint-text { font-size: 15px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
 
+/* Счета сети */
+.invoice-admin-details { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--surface-soft); }
+.invoice-admin-details > span { display: grid; gap: 2px; }
+.invoice-admin-details small { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.invoice-admin-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.invoice-admin-bottom .button { min-height: 44px; padding: 9px 15px; font-size: 12px; }
+
 @media (min-width: 760px) {
   .admin-toolbar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .admin-map { height: 380px; }
