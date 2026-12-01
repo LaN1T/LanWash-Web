@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Car from './icons/Car'
-import ChevronDown from './icons/ChevronDown'
 import Plus from './icons/Plus'
+import Select from './Select'
 import { carBrands, carCatalog, isValidPlate, normalizePlate, validRegionCodes } from '../utils/cars'
 import { hasControl, textLength } from '../domain/validation'
 import { Button, ErrorMessage, Field } from './ui'
@@ -61,14 +61,7 @@ export default function CarForm({ loading, error, onAdd }: {
       ) : (
         <label className="choice-label">
           <span className="field-label">Марка</span>
-          <span className="choice-field"><Car size={20} />
-            <select value={brand} disabled={loading} onChange={(event) => chooseBrand(event.target.value)} required>
-              <option value="" disabled>Выберите марку</option>
-              {carBrands.map((item) => <option key={item} value={item}>{item}</option>)}
-              <option value={OTHER}>Другая марка</option>
-            </select>
-            <ChevronDown size={19} />
-          </span>
+          <Select aria-label="Марка" className="choice-field" leading={<Car size={20} />} value={brand} disabled={loading} onChange={chooseBrand} required options={[{ value: '', label: 'Выберите марку', disabled: true }, ...carBrands.map((item) => ({ value: item, label: item })), { value: OTHER, label: 'Другая марка' }]} />
         </label>
       )}
       {customBrand || customModel ? (
@@ -80,14 +73,7 @@ export default function CarForm({ loading, error, onAdd }: {
       ) : (
         <label className="choice-label">
           <span className="field-label">Модель</span>
-          <span className={`choice-field ${!brand ? 'disabled' : ''}`}><Car size={20} />
-            <select value={model} disabled={loading || !brand} onChange={(event) => chooseModel(event.target.value)} required>
-              <option value="" disabled>{brand ? 'Выберите модель' : 'Сначала выберите марку'}</option>
-              {(carCatalog[brand] ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
-              <option value={OTHER}>Другая модель</option>
-            </select>
-            <ChevronDown size={19} />
-          </span>
+          <Select aria-label="Модель" className={`choice-field ${!brand ? 'disabled' : ''}`} leading={<Car size={20} />} value={model} disabled={loading || !brand} onChange={chooseModel} required options={[{ value: '', label: brand ? 'Выберите модель' : 'Сначала выберите марку', disabled: true }, ...(carCatalog[brand] ?? []).map((item) => ({ value: item, label: item })), { value: OTHER, label: 'Другая модель' }]} />
         </label>
       )}
       <div className="choice-label">

@@ -3,12 +3,15 @@
 .schedule-create-button { min-height: 56px; margin: 4px 0; border-radius: 16px; padding: 14px 28px; font-size: 16px; }
 .schedule-wash-label { display: inline-flex; align-items: center; gap: 6px; color: var(--brand); }
 .schedule-wash-select { min-width: 0; display: flex; align-items: center; gap: 10px; }
-.schedule-wash-select > span { flex-shrink: 0; color: var(--muted); font-size: 12px; font-weight: 650; }
-.schedule-wash-select select, .schedule-select { min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background-color: var(--surface-soft); color: var(--text); padding: 8px 42px 8px 12px; font: inherit; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%235b6678' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; }
-.schedule-wash-select select { max-width: 320px; border-color: transparent; background-color: transparent; font-size: 15px; font-weight: 750; }
+.schedule-wash-select > span { flex-shrink: 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+.schedule-wash-control { max-width: 360px; }
+.schedule-wash-control .custom-select-trigger { min-height: 46px; border-color: transparent; background-color: transparent; font-size: 15px; font-weight: 600; }
+.schedule-wash-control .custom-select-menu { right: 0; left: auto; min-width: min(320px, calc(100vw - 32px)); }
+.schedule-select { width: 100%; }
+.schedule-select .custom-select-trigger { min-height: 46px; padding: 8px 12px; border-radius: 12px; }
 .schedule-navigation { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
 .schedule-section-tabs { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 15px; background: var(--surface-high); }
-.schedule-section-tabs > button { min-height: 42px; padding: 8px 20px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-weight: 700; }
+.schedule-section-tabs > button { min-height: 42px; padding: 8px 20px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-weight: 600; }
 .schedule-section-tabs > button.active { background: var(--surface); color: var(--brand-strong); box-shadow: 0 2px 8px #1720330d; }
 .schedule-client-period { justify-content: center; }
 .schedule-period { display: flex; align-items: center; gap: 6px; }
@@ -31,7 +34,7 @@
 .schedule-view-options { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .schedule-view-switch { width: auto; }
 .schedule-view-switch > button { min-height: 34px; padding: 5px 12px; font-size: 11px; }
-.schedule-cancelled-toggle { min-height: 38px; display: inline-flex; align-items: center; gap: 9px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 650; cursor: pointer; user-select: none; transition: border-color .18s, background .18s; }
+.schedule-cancelled-toggle { min-height: 38px; display: inline-flex; align-items: center; gap: 9px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; user-select: none; transition: border-color .18s, background .18s; }
 .schedule-cancelled-toggle:hover { border-color: var(--brand); }
 .schedule-cancelled-toggle.active { border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); background: var(--brand-soft); color: var(--brand-strong); }
 .schedule-cancelled-toggle input { width: 22px; height: 22px; display: grid; place-content: center; flex-shrink: 0; margin: 0; border: 1.5px solid var(--outline); border-radius: 7px; background: var(--surface); appearance: none; -webkit-appearance: none; cursor: pointer; }
@@ -45,7 +48,7 @@
 .schedule-workspace { display: grid; gap: 16px; align-items: start; }
 .schedule-board { overflow-x: auto; }
 .schedule-grid { display: grid; }
-.schedule-grid-corner, .schedule-post-heading { position: sticky; z-index: 3; top: 0; height: 48px; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; }
+.schedule-grid-corner, .schedule-post-heading { position: sticky; z-index: 3; top: 0; height: 48px; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; }
 .schedule-grid-corner { left: 0; z-index: 5; }
 .schedule-post-heading { justify-content: center; border-left: 1px solid var(--line); color: var(--text); }
 .schedule-time-axis { position: sticky; z-index: 2; left: 0; height: 896px; background: var(--surface); }
@@ -56,7 +59,7 @@
 .schedule-booking:hover { box-shadow: inset 0 0 0 1.5px var(--brand); }
 .schedule-booking strong, .schedule-booking span, .schedule-booking small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .schedule-booking strong { font-size: 11px; }
-.schedule-booking span { font-size: 11px; font-weight: 650; }
+.schedule-booking span { font-size: 11px; font-weight: 600; }
 .schedule-booking small { color: var(--muted); font-size: 9px; }
 .schedule-booking.completed { border-left-color: var(--success); background: var(--success-soft); color: var(--success); }
 .schedule-booking.cancelled { border-left-color: var(--muted); background: var(--surface-soft); color: var(--muted); opacity: .7; }
@@ -74,19 +77,39 @@
 .schedule-list-title > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .schedule-list-main > small { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
 .schedule-list-row > b { flex-shrink: 0; font-size: 13px; }
-.appointment-form { display: grid; gap: 15px; }
-.client-lookup-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
+.appointment-form { display: grid; gap: 16px; }
+.client-lookup-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
 .client-lookup-row > .button { min-height: 56px; }
-.appointment-client-summary { display: grid; gap: 3px; padding: 13px 15px; border-radius: 14px; background: var(--brand-soft); }
+.appointment-client-summary { display: grid; gap: 4px; padding: 12px 16px; border-radius: 16px; background: var(--brand-soft); }
 .appointment-client-summary span { color: var(--muted); font-size: 12px; }
 .appointment-no-show { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--error-soft); color: var(--error); }
 .appointment-no-show span { font-size: 12px; line-height: 1.5; }
-.schedule-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.schedule-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .schedule-form-grid .schedule-select { width: 100%; }
 .appointment-services { display: grid; gap: 8px; }
 .appointment-services > .field-label:not(:first-child) { margin-top: 8px; }
-.schedule-check { display: flex; align-items: center; gap: 9px; min-height: 32px; font-size: 13px; }
-.appointment-total { color: var(--muted); font-size: 13px; font-weight: 650; }
+.schedule-check { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 13px; font-weight: 600; }
+.schedule-check:has(input:checked) { border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); background: var(--brand-soft); }
+.schedule-check > span { min-width: 0; flex: 1; }
+.schedule-check > strong { flex-shrink: 0; color: var(--brand-strong); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.appointment-new-client { display: grid; gap: 12px; padding: 16px; border: 1px solid color-mix(in srgb, var(--brand) 14%, var(--line)); border-radius: 16px; background: color-mix(in srgb, var(--brand-soft) 45%, var(--surface)); }
+.appointment-new-client > strong { font-size: 14px; }
+.appointment-new-client > p { color: var(--muted); font-size: 12px; line-height: 1.55; }
+.appointment-car-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.appointment-post-hint { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.schedule-form-grid + .appointment-post-hint { margin-top: -4px; }
+.appointment-post-hint.unavailable { color: var(--warning); }
+.new-client-success { display: grid; justify-items: center; gap: 16px; text-align: center; }
+.new-client-success > svg { color: var(--success); }
+.new-client-success > strong { font-size: 18px; }
+.new-client-booking { width: 100%; display: grid; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; text-align: left; }
+.new-client-booking > span { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.new-client-booking > span:last-child { border-bottom: 0; }
+.new-client-booking small { flex-shrink: 0; color: var(--muted); }
+.new-client-booking strong { text-align: right; overflow-wrap: anywhere; }
+.new-client-success > .button { width: 100%; }
+.appointment-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--surface-soft); color: var(--text); font-size: 13px; font-weight: 600; }
+.appointment-total > strong { color: var(--brand-strong); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .field-error-text { color: var(--error); font-size: 12px; }
 .appointment-dialog-actions { align-items: center; }
 .cancel-booking-confirm { display: grid; gap: 10px; padding: 14px; border-radius: 14px; background: var(--error-soft); }
@@ -99,7 +122,7 @@
 .staff-week { min-width: 960px; display: grid; grid-template-columns: minmax(176px, 1.4fr) repeat(7, minmax(112px, 1fr)); }
 .staff-week-row { display: contents; }
 .staff-week-corner, .staff-week-day { min-height: 58px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
-.staff-week-corner { position: sticky; z-index: 3; left: 0; justify-content: flex-start; padding-left: 16px; background: var(--surface); font-weight: 700; }
+.staff-week-corner { position: sticky; z-index: 3; left: 0; justify-content: flex-start; padding-left: 16px; background: var(--surface); font-weight: 600; }
 .staff-week-day { flex-direction: column; gap: 1px; }
 .staff-week-day span { text-transform: capitalize; }
 .staff-week-day strong { color: var(--text); font-size: 13px; }
@@ -107,9 +130,9 @@
 .staff-week-person { position: sticky; z-index: 2; left: 0; min-height: 86px; display: grid; align-content: center; gap: 2px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .staff-week-person strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .staff-week-person > span { color: var(--muted); font-size: 11px; }
-.staff-week-person small { color: var(--brand); font-size: 10px; font-weight: 650; }
+.staff-week-person small { color: var(--brand); font-size: 10px; font-weight: 600; }
 .staff-shift-cell { min-width: 0; min-height: 72px; align-self: stretch; display: grid; place-content: center; gap: 3px; margin: 6px; padding: 8px 6px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--muted); text-align: center; }
-.staff-shift-cell > span { font-size: 11px; font-weight: 700; white-space: nowrap; }
+.staff-shift-cell > span { font-size: 11px; font-weight: 600; white-space: nowrap; }
 .staff-shift-cell small { overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .staff-shift-cell.working { background: var(--brand-soft); color: var(--brand-strong); }
 .staff-shift-cell.off { background: var(--surface-soft); color: var(--muted); }
@@ -136,7 +159,7 @@
   .staff-shift-actions { align-items: stretch; flex-direction: column; }
   .staff-shift-actions .button { width: 100%; }
   .schedule-wash-select { justify-content: space-between; }
-  .schedule-wash-select select { max-width: 100%; }
+  .schedule-wash-control { max-width: 100%; }
   .schedule-period { justify-content: center; }
   .schedule-period-neighbor { font-size: 9px; }
   .schedule-days { display: flex; }

@@ -9,6 +9,8 @@ import type {
   Employee,
   HistoryPage,
   Media,
+  ManagedClientInput,
+  ManagedClientResponse,
   OwnerCredentials,
   Payment,
   PaymentQuote,
@@ -270,6 +272,9 @@ export const api = {
   },
   scheduleClient(washId: string, phone: string) {
     return request<ScheduleClientResponse>(`/v1/washes/${id(washId)}/clients?phone=${encodeURIComponent(phone)}`)
+  },
+  createManagedClient(washId: string, client: ManagedClientInput) {
+    return request<ManagedClientResponse>(`/v1/washes/${id(washId)}/clients`, json('POST', client))
   },
   createManagedAppointment(washId: string, appointment: { clientId: string; carId: string; serviceIds: string[]; startAt: number; post: number }) {
     return request<Appointment>(`/v1/washes/${id(washId)}/appointments`, json('POST', appointment))

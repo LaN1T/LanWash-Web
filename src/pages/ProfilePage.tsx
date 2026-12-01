@@ -11,9 +11,10 @@ import { completedVisits } from '../domain/loyalty'
 import { isValidPassword, PASSWORD_RULE, textLength } from '../domain/validation'
 import { plural } from '../domain/time'
 import { formatPhone } from '../utils/format'
-import { phoneDigits, phoneText } from '../utils/phone'
+import { phoneDigits } from '../utils/phone'
 import { themePreference } from '../utils/theme'
 import type { ThemeMode } from '../utils/theme'
+import PhoneField from '../components/PhoneField'
 import { Brand, Button, ConfirmDialog, Dialog, EmptyState, ErrorMessage, Field, SectionHeading, StatusPill, useToast } from '../components/ui'
 import AdminPanel from '../components/icons/AdminPanel'
 import Badge from '../components/icons/Badge'
@@ -314,8 +315,8 @@ function PhoneDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog className="client-screen" title="Изменить телефон" description="Входить в приложение нужно будет по новому номеру." onClose={onClose} locked={loading}>
       <form className="dialog-stack" onSubmit={save}>
-        <Field label="Телефон" name="phone" value={phoneText(phone)} onChange={(event) => setPhone(phoneDigits(event.target.value))} inputMode="tel"
-          autoComplete="tel" placeholder="+7 (___) ___-__-__" icon={<Phone size={20} />} disabled={loading} required />
+        <PhoneField label="Телефон" name="phone" value={phone} onChange={setPhone}
+          autoComplete="tel" icon={<Phone size={20} />} disabled={loading} required />
         <ErrorMessage>{error}</ErrorMessage>
         <Button type="submit" loading={loading} disabled={!valid}>Сохранить</Button>
       </form>

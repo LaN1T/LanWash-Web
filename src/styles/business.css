@@ -7,15 +7,15 @@
 .text-area-control textarea { width: 100%; min-height: 56px; resize: vertical; border: 0; outline: 0; padding: 15px 14px; background: transparent; color: var(--text); font: inherit; line-height: 1.5; }
 .form-hint { color: var(--muted); font-size: 12px; }
 .hinted-field { display: grid; gap: 7px; }
-.field-suffix { padding: 0 10px 0 4px; color: var(--muted); font-weight: 650; }
+.field-suffix { padding: 0 10px 0 4px; color: var(--muted); font-weight: 600; }
 .field-control input[type='time'] { min-height: 53px; }
 .field-control input:disabled, .text-area-control textarea:disabled { color: var(--muted); }
-.missing-hint { margin-top: 8px; color: var(--muted); font-size: 12px; font-weight: 650; text-align: center; }
+.missing-hint { margin-top: 8px; color: var(--muted); font-size: 12px; font-weight: 600; text-align: center; }
 .segmented button:disabled { cursor: not-allowed; opacity: .7; }
 
 .toggle-row { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 16px; cursor: pointer; }
 .toggle-row > span { min-width: 0; display: grid; gap: 2px; }
-.toggle-row strong { font-weight: 650; }
+.toggle-row strong { font-weight: 600; }
 .toggle-row small { color: var(--muted); font-size: 12px; }
 .toggle-row.disabled { cursor: not-allowed; opacity: .7; }
 .switch { position: relative; width: 52px; height: 32px; flex-shrink: 0; margin: 0; border: 2px solid var(--outline); border-radius: 999px; background: var(--surface-high); appearance: none; -webkit-appearance: none; cursor: pointer; transition: background .18s, border-color .18s; }
@@ -27,12 +27,12 @@
 .surface-soft-box { border-radius: 18px; background: var(--surface-soft); }
 
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 650; }
+.chip { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; }
 .chip.selected { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-strong); }
 .chip:disabled { cursor: not-allowed; opacity: .6; }
 
 .stepper { display: flex; align-items: center; gap: 12px; }
-.stepper output { min-width: 34px; font-size: 26px; font-weight: 800; text-align: center; }
+.stepper output { min-width: 34px; font-size: 26px; font-weight: 600; text-align: center; }
 .stepper .icon-button { background: var(--surface-high); color: var(--text); }
 .stepper .icon-button:disabled { opacity: .45; }
 
@@ -58,21 +58,21 @@
 .dialog-form .form-grid, .apply-page .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dialog-form .field-control input, .apply-page .field-control input { width: 100%; }
 .dialog-form > .button { width: 100%; }
-.dialog-subtitle { margin-top: 4px; font-size: 15px; font-weight: 750; }
+.dialog-subtitle { margin-top: 4px; font-size: 15px; font-weight: 600; }
 
 /* Шапка страницы с действием справа */
 .page-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .page-header-row > span:first-child { min-width: 0; }
 .header-action { flex-shrink: 0; min-height: 48px; }
-.back-link.text-action { min-height: 44px; padding: 0; font: inherit; font-weight: 700; }
+.back-link.text-action { min-height: 44px; padding: 0; font: inherit; font-weight: 600; }
 
 /* Выданный пароль */
 .credential-card { display: grid; gap: 6px; padding: 14px 14px 14px 16px; border-radius: 18px; background: var(--surface-soft); }
-.credential-title { color: var(--muted); font-size: 12px; font-weight: 650; }
+.credential-title { color: var(--muted); font-size: 12px; font-weight: 600; }
 .credential-body { display: flex; align-items: center; gap: 8px; }
 .credential-body > span { min-width: 0; flex: 1; display: grid; gap: 2px; }
 .credential-body strong { font-size: 14px; }
-.credential-body code { overflow-wrap: anywhere; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 18px; font-weight: 700; letter-spacing: .02em; }
+.credential-body code { overflow-wrap: anywhere; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 18px; font-weight: 600; letter-spacing: .02em; }
 .credential-body .icon-button { flex-shrink: 0; color: var(--brand); }
 .credential-body .icon-button.subtle { color: var(--muted); }
 
@@ -115,7 +115,7 @@
 .service-editor-head h3 { font-size: 15px; }
 .brand-card { display: grid; gap: 16px; padding: 18px; }
 .brand-card-row { display: flex; align-items: center; gap: 16px; }
-.apply-logo { width: 84px; height: 84px; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--brand-soft); color: var(--brand-strong); font-size: 26px; font-weight: 800; }
+.apply-logo { width: 84px; height: 84px; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--brand-soft); color: var(--brand-strong); font-size: 26px; font-weight: 600; }
 .apply-logo.small { width: 64px; height: 64px; }
 .apply-logo img { width: 100%; height: 100%; object-fit: cover; }
 .pin-hint { display: flex; align-items: center; gap: 12px; }
@@ -127,7 +127,7 @@
 .photo-thumb { position: relative; width: 96px; height: 96px; overflow: hidden; border-radius: 18px; background: var(--surface-high); }
 .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .photo-thumb .icon-button { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; background: var(--surface); color: var(--text); box-shadow: 0 2px 6px #17203330; }
-.add-photo-tile { position: relative; width: 96px; height: 96px; display: grid; place-content: center; justify-items: center; gap: 4px; border: 1.5px dashed var(--outline); border-radius: 18px; background: var(--surface); color: var(--brand); font-size: 12px; font-weight: 700; cursor: pointer; }
+.add-photo-tile { position: relative; width: 96px; height: 96px; display: grid; place-content: center; justify-items: center; gap: 4px; border: 1.5px dashed var(--outline); border-radius: 18px; background: var(--surface); color: var(--brand); font-size: 12px; font-weight: 600; cursor: pointer; }
 .review-row { display: flex; align-items: center; gap: 13px; padding: 15px 16px; border-bottom: 1px solid var(--line); }
 .review-row:last-child { border-bottom: 0; }
 .review-row > span:nth-child(2) { min-width: 0; flex: 1; display: grid; gap: 3px; }

@@ -197,7 +197,7 @@ function NextCar({ snapshot, appointment, now, busy, onPay, onArrival }: {
   const subscription = quote?.subscription ?? appointment.subscriptionId != null
   return (
     <section className="employee-next" aria-label="Следующая машина">
-      <img src="/logo-white.png" alt="" />
+      <img src="/logo-white.png" alt="" width="512" height="512" />
       <span className="employee-chip">
         {arrivedAt != null ? <><Car size={17} />В боксе с {clockTime(arrivedAt)}</> : <><Clock size={17} />Следующая машина · {untilText(appointment.startAt, now)}</>}
       </span>

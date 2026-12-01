@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { mediaUrl } from '../../api/media'
@@ -9,6 +10,7 @@ import ChevronRight from '../../components/icons/ChevronRight'
 import EyeOff from '../../components/icons/EyeOff'
 import Gift from '../../components/icons/Gift'
 import Hourglass from '../../components/icons/Hourglass'
+import LocalCarWash from '../../components/icons/LocalCarWash'
 import Payments from '../../components/icons/Payments'
 import Public from '../../components/icons/Public'
 import Sparkles from '../../components/icons/Sparkles'
@@ -94,12 +96,13 @@ export function PublicationBadge({ published }: { published: boolean }) {
     : <StatusPill><span className="pill-content"><EyeOff size={14} />Черновик</span></StatusPill>
 }
 
-/** Логотип мойки или первая буква названия. */
 export function WashLogo({ wash, size = 52 }: { wash: Pick<Wash, 'name' | 'logoPath'>; size?: number }) {
   const logo = mediaUrl(wash.logoPath)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => setFailed(false), [logo])
   return (
     <span className="owner-wash-logo" style={{ width: size, height: size }}>
-      {logo ? <img src={logo} alt="" /> : <span aria-hidden="true">{[...wash.name.trim()][0]?.toUpperCase() ?? 'L'}</span>}
+      {logo && !failed ? <img src={logo} alt="" onError={() => setFailed(true)} /> : <LocalCarWash size={Math.round(size * .46)} />}
     </span>
   )
 }

@@ -24,12 +24,12 @@ function minutes(value: string) {
   return hours * 60 + rest
 }
 
-export default function StaffSchedule({ washId }: { washId: string }) {
+export default function StaffSchedule({ washId, initialDay }: { washId: string; initialDay?: string }) {
   const { currentUser } = useSession()
   const toast = useToast()
   const now = useNow()
   const today = dayKey(now)
-  const [anchor, setAnchor] = useState(startOfWeek(now))
+  const [anchor, setAnchor] = useState(startOfWeek(initialDay ? atTime(initialDay, 12) : now))
   const days = weekDayKeys(anchor)
   const [schedule, setSchedule] = useState<ScheduleResponse | null>(null)
   const [loading, setLoading] = useState(true)

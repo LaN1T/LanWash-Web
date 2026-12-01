@@ -56,7 +56,7 @@ export default function QrDialog({ name, payload, details, onClose }: { name: st
         <p>{personal
           ? 'Сотрудник отсканирует код, чтобы найти ваши бонусы и абонементы. Код меняется каждый день в полночь по Москве.'
           : 'Покажите код на кассе: сотрудник откроет вашу запись и примет оплату.'}</p>
-        {url ? <img src={url} alt={personal ? 'Личный QR клиента на сегодня' : 'QR записи'} /> : (
+        {url ? <img src={url} alt={personal ? 'Личный QR клиента на сегодня' : 'QR записи'} width="512" height="512" /> : (
           <div className="qr-placeholder">{personal && passError ? 'Не удалось получить QR' : 'Загружаем QR…'}</div>
         )}
         <strong>{name}</strong>

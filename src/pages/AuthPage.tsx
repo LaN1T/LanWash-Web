@@ -9,9 +9,9 @@ import { useAuth } from '../auth/AuthContext'
 import type { AppKind } from '../auth/AuthContext'
 import type { User } from '../api/types'
 import { roleTitle } from '../api/types'
-import { phoneDigits, phoneText } from '../utils/phone'
 import { Brand, Button, ErrorMessage, Field } from '../components/ui'
 import PasswordStrength from '../components/PasswordStrength'
+import PhoneField from '../components/PhoneField'
 import ThemeToggle from '../components/ThemeToggle'
 import { isValidPassword, PASSWORD_RULE } from '../domain/validation'
 import { savedApplicationIds } from '../utils/applications'
@@ -81,7 +81,7 @@ export default function AuthPage({ app }: { app: AppKind }) {
     <main className="auth-page">
       <ThemeToggle />
       <section className="auth-hero">
-        <img className="auth-watermark" src="/logo-white.png" alt="" />
+        <img className="auth-watermark" src="/logo-white.png" alt="" width="512" height="512" />
         <Brand business={business} />
         <div>
           {!business && <h1>{signingUp ? 'Регистрация' : <>Чистая машина.<br />Больше выгоды.</>}</h1>}
@@ -102,8 +102,8 @@ export default function AuthPage({ app }: { app: AppKind }) {
             <Field label="Имя" name="name" value={name} onChange={(e) => setName(e.target.value.slice(0, 60))}
               autoComplete="name" icon={<UserRound size={20} />} disabled={loading} required />
           )}
-          <Field label="Телефон" name="phone" value={phoneText(phone)} onChange={(e) => setPhone(phoneDigits(e.target.value))}
-            inputMode="tel" autoComplete="tel" placeholder="+7 (___) ___-__-__" icon={<Phone size={20} />} disabled={loading} required />
+          <PhoneField label="Телефон" name="phone" value={phone} onChange={setPhone}
+            autoComplete="tel" icon={<Phone size={20} />} disabled={loading} required />
           <Field label={signingUp ? 'Новый пароль' : 'Пароль'} name="password" type={visible ? 'text' : 'password'}
             value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={signingUp ? 'new-password' : 'current-password'}
             icon={<Lock size={20} />} disabled={loading} required maxLength={128}

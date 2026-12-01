@@ -17,7 +17,7 @@ export default defineConfig({
         globIgnores: ['**/jsQR-*.js', '**/branding/**'],
         // Переходы на адреса сервера (фото чека в новой вкладке, страницы оплаты) Service Worker не подменяет
         // страницей приложения. Ответы API он не кэширует вовсе: в них личные данные.
-        navigateFallbackDenylist: [/^\/v1\//, /^\/pay\//],
+        navigateFallbackDenylist: [/^\/v1\//, /^\/pay\//, /^\/branding\//],
       },
       manifest: {
         id: '/',

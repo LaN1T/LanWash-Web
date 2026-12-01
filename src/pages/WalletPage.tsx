@@ -99,7 +99,7 @@ export default function WalletPage() {
       )}
 
       <section className="wallet-hero wallet-main-hero">
-        <img src="/logo-white.png" alt="" />
+        <img src="/logo-white.png" alt="" width="512" height="512" />
         <span>{name || 'Сеть моек'}</span>
         <h2>{number(balance)} <small>{plural(balance, 'бонус', 'бонуса', 'бонусов')}</small></h2>
         <p>Бонусами — до {rules.maxSpendPercent}% мойки · кешбэк {rules.cashbackPercent}%</p>

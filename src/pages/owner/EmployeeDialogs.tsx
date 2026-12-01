@@ -4,10 +4,10 @@ import type { Employee, Wash } from '../../api/types'
 import Badge from '../../components/icons/Badge'
 import Key from '../../components/icons/Key'
 import Phone from '../../components/icons/Phone'
+import PhoneField from '../../components/PhoneField'
 import { Button, Dialog, ErrorMessage, Field } from '../../components/ui'
 import { textLength } from '../../domain/validation'
 import { useAction } from '../../hooks/useAction'
-import { phoneDigits, phoneText } from '../../utils/phone'
 import CredentialCard from '../business/CredentialCard'
 import { Chip, MissingHint, Note } from '../business/form'
 
@@ -45,8 +45,8 @@ export function AddEmployeeDialog({ wash, onClose, onCreated }: { wash: Wash; on
             {POSITIONS.map((option) => <Chip key={option} selected={position === option} disabled={loading} onClick={() => setPosition(option)}>{option}</Chip>)}
           </div>
         </div>
-        <Field label="Телефон" name="employeePhone" value={phoneText(phone)} inputMode="tel" autoComplete="off" placeholder="+7 (___) ___-__-__"
-          icon={<Phone size={20} />} disabled={loading} onChange={(event) => setPhone(phoneDigits(event.target.value))} />
+        <PhoneField label="Телефон" name="employeePhone" value={phone} autoComplete="off"
+          icon={<Phone size={20} />} disabled={loading} onChange={setPhone} />
         <Note icon={<Key size={20} />}>Пароль придумает приложение — вы увидите его сразу после создания.</Note>
         <ErrorMessage>{error}</ErrorMessage>
         <Button type="submit" loading={loading} disabled={missing.length > 0}>Создать аккаунт</Button>

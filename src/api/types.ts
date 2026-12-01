@@ -17,6 +17,7 @@ export type User = {
   role: Role
   ownerId: string | null
   washId: string | null
+  guest?: boolean
 }
 
 export type Wash = {
@@ -272,6 +273,9 @@ export type ScheduleResponse = {
 }
 
 export type ScheduleClientResponse = { user: User | null; cars: Car[] }
+
+export type ManagedClientInput = { name: string; phone: string; brand: string; model: string; plate: string; region: string }
+export type ManagedClientResponse = { user: User; cars: Car[] }
 
 export type ReceiptClaim = {
   id: string

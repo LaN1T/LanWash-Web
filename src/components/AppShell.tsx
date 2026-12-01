@@ -74,6 +74,7 @@ export default function AppShell() {
   const count = (tab: Destination) => tab.badge?.(snapshot, currentUser) ?? 0
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">К основному содержимому</a>
       <aside className="desktop-sidebar">
         <NavLink to={tabs[0].to} aria-label="LanWash"><Brand business={currentUser.role !== 'CLIENT'} /></NavLink>
         <nav aria-label="Разделы">
@@ -91,7 +92,7 @@ export default function AppShell() {
           <UserRound size={22} /><span><strong>Профиль</strong><small>{currentUser.name}</small></span>
         </NavLink>
       </aside>
-      <main className="app-content"><Outlet /></main>
+      <main className="app-content" id="main-content" tabIndex={-1}><Outlet /></main>
       <nav className="mobile-navigation" aria-label="Основная навигация">
         {[...tabs, profile].map((tab) => {
           const Icon = tab.icon

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import type { Role } from './api/types'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import AppShell from './components/AppShell'
@@ -10,6 +10,7 @@ import CookieNotice from './components/CookieNotice'
 import ErrorPage from './components/ErrorPage'
 import AppErrorBoundary from './components/AppErrorBoundary'
 import { syncAnalytics } from './analytics'
+import { authRedirectPath } from './domain/navigation'
 
 // Экраны каждой роли грузятся отдельными чанками: клиент не скачивает код кассы и администратора, и наоборот.
 const WashesPage = lazy(() => import('./pages/WashesPage'))
@@ -43,13 +44,6 @@ const AdminApplicationPage = lazy(() => import('./pages/admin/AdminApplicationPa
 const AdminWashesPage = lazy(() => import('./pages/admin/AdminWashesPage'))
 const AdminComplaintsPage = lazy(() => import('./pages/admin/AdminComplaintsPage'))
 const AdminInvoicesPage = lazy(() => import('./pages/admin/AdminInvoicesPage'))
-
-export const startRoute: Record<Role, string> = {
-  CLIENT: '/washes',
-  OWNER: '/owner',
-  EMPLOYEE: '/employee',
-  ADMIN: '/admin/applications',
-}
 
 /** Параметр ?theme= после первой загрузки убирает theme.js; здесь — при переходах внутри приложения. */
 function ThemeUrlCleanup() {
@@ -130,7 +124,7 @@ function Root() {
   const { status, error, currentUser, snapshot, retry } = useAuth()
   const location = useLocation()
   if (status === 'loading' || (status === 'authenticated' && (!snapshot || !currentUser))) {
-    return <div className="app-loading"><Brand /><span>Загружаем LanWash…</span></div>
+    return <div className="app-loading" role="status"><div className="app-loading-brand"><Brand /><span className="app-loading-caption">Ваша мойка. Ваша выгода.</span></div><span className="app-loading-progress" aria-hidden="true"><i /></span><span className="app-loading-note">Открываем LanWash…</span></div>
   }
   if (status === 'offline') return <ErrorPage kind="offline" message={error ?? undefined} onRetry={retry} />
   if (status === 'unauthenticated' || !currentUser) {
@@ -143,6 +137,8 @@ function Root() {
       </Routes>
     )
   }
+  const redirect = authRedirectPath(location.pathname, currentUser.role)
+  if (redirect) return <Navigate to={redirect} replace />
   return (
     <>
       {error && <div className="global-error"><ErrorMessage>{error}<button onClick={retry}>Повторить</button></ErrorMessage></div>}

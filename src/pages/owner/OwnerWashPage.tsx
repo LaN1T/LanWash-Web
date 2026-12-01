@@ -215,7 +215,7 @@ function ClientPreview({ wash, services, free }: { wash: Wash; services: Service
       {main.length === 0 && <Note tone="error" icon={<Info size={20} />}>Нет основной услуги — на эту мойку нельзя записаться.</Note>}
       <div className="preview-phone" aria-label="Превью карточки мойки">
         <div className="preview-cover" style={cover ? { backgroundImage: `url("${cover}")` } : undefined}>
-          {!cover && <img src="/logo-white.png" alt="" />}
+          {!cover && <img src="/logo-white.png" alt="" width="512" height="512" />}
         </div>
         <div className="preview-body">
           <div className="preview-title">

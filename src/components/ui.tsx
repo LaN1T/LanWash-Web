@@ -7,7 +7,7 @@ import X from './icons/X'
 export function Brand({ compact = false, business = false }: { compact?: boolean; business?: boolean }) {
   return (
     <span className="brand">
-      <img className="brand-mark" src="/icons/icon-192.png" alt="" />
+      <img className="brand-mark" src="/icons/icon-192.png" alt="" width="42" height="42" />
       {!compact && <span className="brand-name">LanWash.{business && <span className="brand-suffix">Бизнес</span>}</span>}
     </span>
   )
@@ -94,24 +94,56 @@ export function Dialog({ title, description, onClose, locked = false, wide = fal
   className?: string
 }) {
   const titleId = useId()
+  const dialog = useRef<HTMLElement>(null)
+  const closeRef = useRef(onClose)
+  const lockedRef = useRef(locked)
   const pressedOnScrim = useRef(false)
+  useEffect(() => { closeRef.current = onClose; lockedRef.current = locked }, [onClose, locked])
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !locked) onClose() }
-    window.addEventListener('keydown', onKey)
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const root = document.getElementById('root')
+    const previousInert = root?.inert ?? false
+    if (root) root.inert = true
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = overflow
+    const focusable = () => Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])') ?? [])
+      .filter((element) => element.getClientRects().length > 0)
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !lockedRef.current) closeRef.current()
+      if (event.key !== 'Tab') return
+      const elements = focusable()
+      if (elements.length === 0) {
+        event.preventDefault()
+        dialog.current?.focus()
+        return
+      }
+      const first = elements[0]
+      const last = elements[elements.length - 1]
+      const inside = dialog.current?.contains(document.activeElement)
+      if (event.shiftKey && (!inside || document.activeElement === first)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (!inside || document.activeElement === last)) {
+        event.preventDefault()
+        first.focus()
+      }
     }
-  }, [onClose, locked])
+    document.addEventListener('keydown', onKey)
+    focusable()[0]?.focus()
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+      if (root) root.inert = previousInert
+      previousFocus?.focus()
+    }
+  }, [])
   // Окно — в конце body: внутри блока со своим z-index оно уходило бы под нижние панели.
   // Закрываем, только если и нажатие, и отпускание пришлись на фон: иначе окно закрылось бы, когда метку
   // на карте или выделение текста довели до края окна.
   return createPortal(
     <div className="modal-scrim" role="presentation" onMouseDown={(event) => { pressedOnScrim.current = event.target === event.currentTarget }}
       onClick={(event) => { if (!locked && pressedOnScrim.current && event.target === event.currentTarget) onClose() }}>
-      <section className={`dialog ${wide ? 'dialog-wide' : ''} ${className}`} role="dialog" aria-modal="true" aria-labelledby={labelledBy ?? (title ? titleId : undefined)}
+      <section ref={dialog} tabIndex={-1} className={`dialog ${wide ? 'dialog-wide' : ''} ${className}`} role="dialog" aria-modal="true" aria-labelledby={labelledBy ?? (title ? titleId : undefined)}
         onClick={(event) => event.stopPropagation()}>
         <button type="button" className="icon-button modal-close" onClick={onClose} disabled={locked} aria-label="Закрыть"><X size={21} /></button>
         {title && <h2 id={titleId} className="dialog-title">{title}</h2>}

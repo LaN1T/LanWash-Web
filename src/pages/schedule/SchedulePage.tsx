@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import type { Appointment, ScheduleResponse } from '../../api/types'
 import { appointmentStatusTitle } from '../../api/types'
@@ -9,8 +9,10 @@ import ArrowLeft from '../../components/icons/ArrowLeft'
 import CalendarDays from '../../components/icons/CalendarDays'
 import Plus from '../../components/icons/Plus'
 import Storefront from '../../components/icons/Storefront'
+import Select from '../../components/Select'
 import { Button, EmptyState, ErrorMessage, PageLoading } from '../../components/ui'
 import { atTime, clockTime, DAY_MILLIS, dayKey, plural, relativeDay, startOfDay } from '../../domain/time'
+import { scheduleWashDaySelection } from '../../domain/scheduleNavigation'
 import { useNow } from '../../hooks/useNow'
 import AppointmentDialog from './AppointmentDialog'
 import ScheduleList from './ScheduleList'
@@ -28,25 +30,44 @@ export default function SchedulePage() {
   const { currentUser, snapshot, refresh } = useSession()
   const now = useNow()
   const today = dayKey(now)
+  const [searchParams, setSearchParams] = useSearchParams()
   const washes = snapshot.washes.filter((wash) => currentUser.role !== 'EMPLOYEE' || wash.id === currentUser.washId)
-  const [washId, setWashId] = useState(currentUser.washId ?? washes[0]?.id ?? '')
-  const [anchor, setAnchor] = useState(startOfDay(now))
+  const washKey = washes.map((wash) => wash.id).join('|')
+  const selection = scheduleWashDaySelection(searchParams, washes.map((wash) => wash.id), currentUser.washId, today)
+  const [washId, setWashId] = useState(selection.washId)
+  const [anchor, setAnchor] = useState(startOfDay(atTime(selection.day, 12)))
   const days = Array.from({ length: 14 }, (_, index) => dayKey(anchor + index * DAY_MILLIS + 3 * 60 * 60_000))
-  const [selectedDay, setSelectedDay] = useState(today)
+  const [selectedDay, setSelectedDay] = useState(selection.day)
   const [schedule, setSchedule] = useState<ScheduleResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null)
   const [creating, setCreating] = useState(false)
   const [showCancelled, setShowCancelled] = useState(true)
-  const [section, setSection] = useState<'clients' | 'staff'>('clients')
+  const section = searchParams.get('section') === 'staff' ? 'staff' : 'clients'
   const [viewMode, setViewMode] = useState<'grid' | 'list'>(() => window.innerWidth < 700 ? 'list' : 'grid')
   const daysRef = useRef<HTMLDivElement>(null)
   const boardRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    if (!washes.some((wash) => wash.id === washId)) setWashId(washes[0]?.id ?? '')
-  }, [washes, washId])
+    const next = scheduleWashDaySelection(searchParams, washes.map((wash) => wash.id), currentUser.washId, today)
+    if (next.washId !== washId) setWashId(next.washId)
+    if (searchParams.has('day') && next.day !== selectedDay) {
+      setSelectedDay(next.day)
+      setAnchor(startOfDay(atTime(next.day, 12)))
+    }
+  }, [searchParams, washKey, currentUser.washId, today])
+
+  useEffect(() => {
+    if (!washId) return
+    setSearchParams((current) => {
+      if (current.get('wash') === washId && current.get('day') === selectedDay) return current
+      const params = new URLSearchParams(current)
+      params.set('wash', washId)
+      params.set('day', selectedDay)
+      return params
+    }, { replace: true })
+  }, [washId, selectedDay, setSearchParams])
 
   const from = days[0]
   const to = days[days.length - 1]
@@ -87,6 +108,17 @@ export default function SchedulePage() {
     await Promise.all([load(), refresh()])
   }
 
+  function changeSection(next: 'clients' | 'staff') {
+    setSelectedAppointment(null)
+    setCreating(false)
+    setSearchParams((current) => {
+      const params = new URLSearchParams(current)
+      if (next === 'staff') params.set('section', 'staff')
+      else params.delete('section')
+      return params
+    }, { replace: true })
+  }
+
   function shift(daysCount: number) {
     const next = anchor + daysCount * DAY_MILLIS
     setAnchor(next)
@@ -116,12 +148,10 @@ export default function SchedulePage() {
 
       <div className="schedule-navigation">
         <div className="schedule-section-tabs" role="tablist" aria-label="Раздел расписания">
-          <button type="button" role="tab" aria-selected={section === 'clients'} className={section === 'clients' ? 'active' : ''} onClick={() => { setSection('clients'); setSelectedAppointment(null) }}>Расписание</button>
-          <button type="button" role="tab" aria-selected={section === 'staff'} className={section === 'staff' ? 'active' : ''} onClick={() => { setSection('staff'); setSelectedAppointment(null); setCreating(false) }}>График</button>
+          <button type="button" role="tab" aria-selected={section === 'clients'} className={section === 'clients' ? 'active' : ''} onClick={() => changeSection('clients')}>Расписание</button>
+          <button type="button" role="tab" aria-selected={section === 'staff'} className={section === 'staff' ? 'active' : ''} onClick={() => changeSection('staff')}>График</button>
         </div>
-        <label className="schedule-wash-select"><span className="schedule-wash-label"><Storefront size={19} /><span>Мойка</span></span><select value={washId} disabled={currentUser.role === 'EMPLOYEE'} onChange={(event) => setWashId(event.target.value)}>
-          {washes.map((wash) => <option key={wash.id} value={wash.id}>{wash.name}</option>)}
-        </select></label>
+        <label className="schedule-wash-select"><span className="schedule-wash-label"><Storefront size={19} /><span>Мойка</span></span><Select aria-label="Мойка" className="schedule-wash-control" value={washId} disabled={currentUser.role === 'EMPLOYEE'} onChange={setWashId} options={washes.map((wash) => ({ value: wash.id, label: wash.name }))} /></label>
       </div>
 
       {section === 'clients' ? <>
@@ -206,7 +236,7 @@ export default function SchedulePage() {
           </div>
         </>
       )}
-      </> : <StaffSchedule washId={washId} />}
+      </> : <StaffSchedule washId={washId} initialDay={selectedDay} />}
       {section === 'clients' && selectedAppointment && schedule && <AppointmentDialog schedule={schedule} day={dayKey(selectedAppointment.startAt)} appointment={selectedAppointment} onClose={() => setSelectedAppointment(null)} onSaved={saved} />}
       {section === 'clients' && creating && schedule && <AppointmentDialog schedule={schedule} day={selectedDay} onClose={() => setCreating(false)} onSaved={saved} />}
     </div>

@@ -85,7 +85,7 @@ export default function WashDetailsPage() {
   return (
     <div className="wash-details-page client-screen">
       <section className="wash-cover" style={cover ? { backgroundImage: `url("${cover}")` } : undefined}>
-        {!cover && <img className="wash-cover-watermark" src="/logo-white.png" alt="" />}
+        {!cover && <img className="wash-cover-watermark" src="/logo-white.png" alt="" width="512" height="512" />}
         <div className="wash-cover-actions">
           <button type="button" className="cover-icon-button" onClick={back} aria-label="Назад"><ArrowLeft size={22} /></button>
           <span />
@@ -107,7 +107,7 @@ export default function WashDetailsPage() {
             label={wash.reviewCount > 0 ? `оценок: ${wash.reviewCount}` : 'пока без оценок'} />
         </div>
         <section className="bonus-hero">
-          <img src="/logo-white.png" alt="" />
+          <img src="/logo-white.png" alt="" width="512" height="512" />
           <span>Ваши бонусы в этой сети</span>
           <h2>{bonuses(bonus)}</h2>
           <p>{rules.cashbackPercent}% кешбэка с оплаты деньгами. До {rules.maxSpendPercent}% чека можно оплатить бонусами.</p>

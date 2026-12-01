@@ -219,7 +219,7 @@ function NextVisitHero({ snapshot, appointment, now, onDetails, onQr, onCancel }
   return (
     <div className="visit-hero-wrap">
       <section className="visit-hero">
-        <img src="/logo-white.png" alt="" />
+        <img src="/logo-white.png" alt="" width="512" height="512" />
         <button type="button" className="visit-hero-open" onClick={onDetails}>
           <span className="hero-chips">
             <span className="hero-chip"><Clock size={15} />{relativeDay(appointment.startAt, now)} · {untilText(appointment.startAt, now)}</span>
