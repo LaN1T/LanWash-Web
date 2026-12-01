@@ -293,6 +293,7 @@ export const api = {
   submitWashApplication(application: {
     contactName: string
     phone: string
+    contactPhone: string
     washName: string
     address: string
     posts: number

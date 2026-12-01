@@ -33,6 +33,7 @@ export type Wash = {
   reviewCount: number
   distanceKm: number
   hours: string
+  contactPhone?: string
   published: boolean
   open: boolean
   logoPath: string | null
@@ -205,6 +206,7 @@ export type WashApplication = {
   id: string
   contactName: string
   phone: string
+  contactPhone?: string
   washName: string
   address: string
   posts: number

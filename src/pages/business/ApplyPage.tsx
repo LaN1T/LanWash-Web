@@ -1,26 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import type { Wash } from '../../api/types'
 import { api } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import AddAPhoto from '../../components/icons/AddAPhoto'
 import ArrowForward from '../../components/icons/ArrowForward'
 import ArrowLeft from '../../components/icons/ArrowLeft'
 import Check from '../../components/icons/Check'
-import Droplets from '../../components/icons/Droplets'
 import ImageIcon from '../../components/icons/ImageIcon'
 import Info from '../../components/icons/Info'
 import Phone from '../../components/icons/Phone'
 import Send from '../../components/icons/Send'
-import Storefront from '../../components/icons/Storefront'
 import Trash2 from '../../components/icons/Trash2'
 import UserRound from '../../components/icons/UserRound'
 import X from '../../components/icons/X'
 import { Button, ConfirmDialog, ErrorMessage, Field, useToast } from '../../components/ui'
+import PhoneField from '../../components/PhoneField'
 import { textLength } from '../../domain/validation'
+import { defaultRules } from '../../domain/loyalty'
 import { useAction } from '../../hooks/useAction'
+import { useObjectUrl } from '../../hooks/useObjectUrl'
+import WashDetailsView from '../../components/client/WashDetailsView'
 import { rememberApplication, savedApplicationIds } from '../../utils/applications'
-import { duration, money } from '../../utils/format'
+import { duration } from '../../utils/format'
 import { phoneDigits, phoneText } from '../../utils/phone'
 import { AddPhotoTile, BlobImage, Chip, HintedField, imageTypeError, isAcceptedImage, MissingHint, Note, NumberField, PickImageButton, Segmented, Stepper, TextArea } from './form'
 import GuestFrame from './GuestFrame'
@@ -48,8 +50,10 @@ const serviceValid = (service: ServiceDraft) =>
   length(service.name) >= 2 && length(service.name) <= 60 && priceValid(service.price) && durationValid(service.duration)
 
 export default function ApplyPage() {
-  const { currentUser } = useAuth()
+  const { currentUser, snapshot } = useAuth()
   const owner = currentUser?.role === 'OWNER'
+  const ownerId = currentUser?.ownerId ?? currentUser?.id ?? ''
+  const loyaltyRules = snapshot?.rules.find((rule) => rule.ownerId === ownerId) ?? defaultRules(ownerId)
   const navigate = useNavigate()
   const toast = useToast()
   const { run, loading, error } = useAction()
@@ -60,6 +64,7 @@ export default function ApplyPage() {
   const [step, setStep] = useState(0)
   const [washName, setWashName] = useState('')
   const [address, setAddress] = useState('')
+  const [washPhone, setWashPhone] = useState('')
   const [posts, setPosts] = useState(2)
   const [description, setDescription] = useState('')
   const [services, setServices] = useState<ServiceDraft[]>(() => [newService()])
@@ -77,7 +82,7 @@ export default function ApplyPage() {
 
   const steps = ['Мойка', 'Услуги и цены', 'Оформление и фото', owner ? 'Проверка' : 'Контакты и проверка']
   const last = steps.length - 1
-  const dirty = !sent && (washName.trim() !== '' || address.trim() !== '')
+  const dirty = !sent && (washName.trim() !== '' || address.trim() !== '' || washPhone !== '')
   const hasSaved = savedApplicationIds().length > 0
   const exit = owner ? { to: '/owner/washes', label: 'Мойки' } : hasSaved ? { to: '/business/applications', label: 'Мои заявки' } : { to: '/business', label: 'Вход' }
   useLeaveWarning(dirty)
@@ -89,6 +94,7 @@ export default function ApplyPage() {
     if (index === 0) {
       if (length(washName) < 2 || length(washName) > 80) missing.push('название мойки')
       if (length(address) < 5 || length(address) > 160) missing.push('адрес')
+      if (washPhone.length !== 10) missing.push('телефон мойки')
     } else if (index === 1) {
       if (!services.some((service) => !service.extra && serviceValid(service))) missing.push('основная услуга')
       if (services.some((service) => !serviceValid(service))) missing.push('название, цена или длительность у услуги')
@@ -147,6 +153,7 @@ export default function ApplyPage() {
         phone: owner ? '' : `+7${phone}`,
         washName: washName.trim(),
         address: address.trim(),
+        contactPhone: `+7${washPhone}`,
         posts,
         services: services.map((service) => ({
           name: service.name.trim(),
@@ -172,6 +179,7 @@ export default function ApplyPage() {
     setStep(0)
     setWashName('')
     setAddress('')
+    setWashPhone('')
     setPosts(2)
     setDescription('')
     setServices([newService()])
@@ -209,17 +217,20 @@ export default function ApplyPage() {
 
       {step === 0 && (
         <div className="apply-stack">
-          {!owner && <Note tone="brand" icon={<Storefront size={20} />}>Заполните анкету — после модерации мойка появится на карте LanWash.</Note>}
           <HintedField label="Название мойки" value={washName} maxLength={80} disabled={loading} autoComplete="organization"
-            hint="Так мойку увидят клиенты на карте" onChange={(event) => setWashName(event.target.value)} />
+            hint="Так мойку увидят клиенты на карте" placeholder="Например, Чистый кузов" onChange={(event) => setWashName(event.target.value)} />
           <TextArea label="Адрес" value={address} maxLength={160} rows={2} disabled={loading} autoComplete="street-address"
-            hint="Точку на карте уточнит администратор при проверке" onChange={(event) => setAddress(event.target.value)} />
+            hint="Точку на карте уточнит администратор при проверке" placeholder="Город, улица и дом" onChange={(event) => setAddress(event.target.value)} />
+          <div className="hinted-field">
+            <PhoneField label="Телефон мойки" name="washPhone" value={washPhone} onChange={setWashPhone} disabled={loading} autoComplete="tel" eagerPrefix />
+            <span className="form-hint">Клиенты смогут позвонить на этот номер</span>
+          </div>
           <div className="surface stepper-card">
             <span><strong>Количество постов</strong><small>Сколько машин моете одновременно</small></span>
             <Stepper label="Количество постов" value={posts} min={1} max={20} onChange={setPosts} disabled={loading} />
           </div>
           <TextArea label="Описание мойки (необязательно)" value={description} maxLength={500} disabled={loading}
-            hint={`Необязательно · ${textLength(description)}/500`} onChange={(event) => setDescription(event.target.value)} />
+            hint={`Необязательно · ${textLength(description)}/500`} placeholder="Тип мойки, график и особенности обслуживания" onChange={(event) => setDescription(event.target.value)} />
         </div>
       )}
 
@@ -300,15 +311,11 @@ export default function ApplyPage() {
               <p className="form-hint">После одобрения будет создан аккаунт владельца: логин — указанный телефон. Временный пароль можно один раз получить в этой заявке, в этом браузере, в течение 7 дней.</p>
             </section>
           )}
-          <h2 className="apply-subtitle">Проверьте заявку</h2>
-          <div className="surface group-list">
-            <ReviewRow icon={<Storefront size={21} />} title={washName.trim() || '—'} onChange={() => setStep(0)}
-              subtitle={`${address.trim()} · Постов: ${posts}`} />
-            <ReviewRow icon={<Droplets size={21} />} title={`Услуги: ${services.length}`} onChange={() => setStep(1)}
-              subtitle={services.map((service) => `${service.name.trim()} ${money(Number(service.price))}, ${duration(Number(service.duration))}`).join(' · ')} />
-            <ReviewRow icon={<ImageIcon size={21} />} title="Оформление и фото" onChange={() => setStep(2)}
-              subtitle={[logo && 'логотип есть', cover && 'шапка есть', `фото: ${photos.length}`].filter(Boolean).join(' · ')} />
-          </div>
+          <section className="apply-final-preview">
+            <h2 className="apply-subtitle">Так мойку увидят клиенты</h2>
+            <ApplicationPreview washName={washName} address={address} description={description} posts={posts}
+              services={services} logo={logo} cover={cover} loyalty={loyaltyRules} contactPhone={washPhone ? `+7${washPhone}` : ''} onEdit={setStep} />
+          </section>
           {photos.length === 0 && <Note tone="warning" icon={<Info size={20} />}>Без фото поста и вывески администратор может вернуть заявку.</Note>}
           {!owner && (
             <div className="apply-consents">
@@ -379,7 +386,7 @@ function ServiceEditor({ index, service, disabled, onChange, onRemove }: {
       <Segmented label="Тип услуги" value={service.extra} disabled={disabled} onChange={(extra) => onChange({ extra })}
         options={[{ value: false, title: 'Основная' }, { value: true, title: 'Дополнительная' }]} />
       <HintedField label="Услуга" value={service.name} maxLength={60} disabled={disabled}
-        error={nameBad ? 'От 2 до 60 символов' : undefined} onChange={(event) => onChange({ name: event.target.value })} />
+        error={nameBad ? 'От 2 до 60 символов' : undefined} placeholder="Например, Комплексная мойка" onChange={(event) => onChange({ name: event.target.value })} />
       <NumberField label="Цена" value={service.price} digits={6} suffix="₽" disabled={disabled}
         error={priceBad ? 'От 1 до 100 000 ₽' : undefined} onValue={(price) => onChange({ price })} />
       <div className="field">
@@ -394,17 +401,45 @@ function ServiceEditor({ index, service, disabled, onChange, onRemove }: {
       <NumberField label="Своя длительность" value={service.duration} digits={3} suffix="мин" disabled={disabled}
         error={durationBad ? 'От 5 до 480 минут' : undefined} onValue={(minutes) => onChange({ duration: minutes })} />
       <TextArea label="Описание (необязательно)" value={service.description} maxLength={120} rows={2} disabled={disabled}
-        hint={`Необязательно · ${textLength(service.description)}/120`} onChange={(event) => onChange({ description: event.target.value })} />
+        hint={`Необязательно · ${textLength(service.description)}/120`} placeholder="Что входит в услугу" onChange={(event) => onChange({ description: event.target.value })} />
     </fieldset>
   )
 }
 
-function ReviewRow({ icon, title, subtitle, onChange }: { icon: ReactNode; title: string; subtitle: string; onChange: () => void }) {
+function ApplicationPreview({ washName, address, description, posts, services, logo, cover, loyalty, contactPhone, onEdit }: {
+  washName: string
+  address: string
+  description: string
+  posts: number
+  services: ServiceDraft[]
+  logo: Blob | null
+  cover: Blob | null
+  loyalty: { ownerId: string; cashbackPercent: number; maxSpendPercent: number; validityDays: number }
+  contactPhone: string
+  onEdit: (step: number) => void
+}) {
+  const logoUrl = useObjectUrl(logo)
+  const coverUrl = useObjectUrl(cover)
+  const wash: Wash = {
+    id: 'application-preview', ownerId: loyalty.ownerId, name: washName.trim(), address: address.trim(),
+    latitude: 0, longitude: 0, posts, freePosts: posts, rating: 0, reviewCount: 0, distanceKm: 0,
+    hours: '08:00–22:00', contactPhone, published: false, open: true, logoPath: null,
+    description, coverPath: null,
+  }
   return (
-    <div className="review-row">
-      <span className="service-icon brand">{icon}</span>
-      <span><strong>{title}</strong><small>{subtitle}</small></span>
-      <button type="button" className="text-action" onClick={onChange}>Изменить</button>
-    </div>
+    <>
+      <div className="application-preview-client">
+        <WashDetailsView wash={wash} rules={loyalty} bonus={0} free={posts} preview titleAs="h3" logoUrl={logoUrl} coverUrl={coverUrl}
+          services={services.map((service) => ({
+            id: String(service.key), washId: wash.id, name: service.name.trim(), description: service.description.trim(),
+            durationMinutes: Number(service.duration), price: Number(service.price), extra: service.extra, enabled: true,
+          }))} />
+      </div>
+      <div className="application-preview-edit">
+        <Button variant="outline" type="button" onClick={() => onEdit(0)}>Изменить мойку</Button>
+        <Button variant="outline" type="button" onClick={() => onEdit(1)}>Изменить услуги</Button>
+        <Button variant="outline" type="button" onClick={() => onEdit(2)}>Изменить оформление</Button>
+      </div>
+    </>
   )
 }

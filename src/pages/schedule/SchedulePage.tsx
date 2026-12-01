@@ -15,6 +15,7 @@ import { atTime, clockTime, DAY_MILLIS, dayKey, plural, relativeDay, startOfDay 
 import { scheduleWashDaySelection } from '../../domain/scheduleNavigation'
 import { useNow } from '../../hooks/useNow'
 import AppointmentDialog from './AppointmentDialog'
+import { bookingLayout } from './bookingLayout'
 import ScheduleList from './ScheduleList'
 import StaffSchedule from './StaffSchedule'
 import '../../styles/schedule.css'
@@ -216,14 +217,15 @@ export default function SchedulePage() {
                       const start = Math.max(appointment.startAt, atTime(selectedDay, START_HOUR))
                       const end = Math.min(appointment.startAt + appointment.durationMinutes * 60_000, atTime(selectedDay, END_HOUR))
                       const user = schedule.users.find((item) => item.id === appointment.userId)
+                      const layout = bookingLayout((end - start) / 60_000)
                       return (
-                        <button type="button" key={appointment.id} className={`schedule-booking ${appointment.status.toLowerCase()}`}
+                        <button type="button" key={appointment.id} className={`schedule-booking ${appointment.status.toLowerCase()} ${layout.compact ? 'compact' : ''}`}
                           style={{ top: (start - atTime(selectedDay, START_HOUR)) / 60_000 / 60 * HOUR_HEIGHT, height: Math.max(30, (end - start) / 60_000 / 60 * HOUR_HEIGHT - 4) }}
                           onClick={() => setSelectedAppointment(appointment)}
                           aria-label={`${appointmentStatusTitle[appointment.status]} ${clockTime(appointment.startAt)}, ${user?.name ?? 'Клиент'}, пост ${post}`}>
                           <strong>{clockTime(appointment.startAt)}–{clockTime(appointment.startAt + appointment.durationMinutes * 60_000)}</strong>
                           <span>{user?.name ?? 'Клиент'}</span>
-                          <small>{appointment.carTitle} {appointment.carPlate}</small>
+                          {layout.showCar && <small>{appointment.carTitle} {appointment.carPlate}</small>}
                         </button>
                       )
                     })}

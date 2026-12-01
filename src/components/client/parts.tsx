@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Appointment, AppSnapshot, CancelReason, Wash } from '../../api/types'
 import { mediaUrl } from '../../api/media'
@@ -21,11 +22,13 @@ export function Note({ tone = 'neutral', icon, children }: { tone?: Tone; icon?:
 }
 
 /** Логотип мойки или первая буква названия. */
-export function WashLogo({ wash, size = 52 }: { wash: Pick<Wash, 'name' | 'logoPath'>; size?: number }) {
-  const logo = mediaUrl(wash.logoPath)
+export function WashLogo({ wash, size = 52, url }: { wash: Pick<Wash, 'name' | 'logoPath'>; size?: number; url?: string | null }) {
+  const logo = url === undefined ? mediaUrl(wash.logoPath) : url
+  const [failed, setFailed] = useState(false)
+  useEffect(() => setFailed(false), [logo])
   return (
     <span className="wash-logo" style={{ width: size, height: size, borderRadius: Math.round(size * 0.32), fontSize: Math.round(size * 0.42) }}>
-      {logo ? <img src={logo} alt="" loading="lazy" /> : [...wash.name.trim()][0]?.toLocaleUpperCase('ru-RU') ?? ''}
+      {logo && !failed ? <img src={logo} alt="" loading="lazy" onError={() => setFailed(true)} /> : [...wash.name.trim()][0]?.toLocaleUpperCase('ru-RU') ?? ''}
     </span>
   )
 }

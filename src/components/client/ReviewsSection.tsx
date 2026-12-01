@@ -16,20 +16,24 @@ const COLLAPSED_COUNT = 3
 type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'loaded'; reviews: Review[] }
 
 /** Отзывы мойки. `canReview` — клиент был в мойке и может оставить или изменить свой отзыв. */
-export default function ReviewsSection({ wash, userId, canReview, onSaved }: { wash: Wash; userId: string; canReview: boolean; onSaved?: () => void }) {
-  const [state, setState] = useState<State>({ kind: 'loading' })
+export default function ReviewsSection({ wash, userId, canReview, onSaved, preview = false }: { wash: Wash; userId: string; canReview: boolean; onSaved?: () => void; preview?: boolean }) {
+  const [state, setState] = useState<State>(preview ? { kind: 'loaded', reviews: [] } : { kind: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [showAll, setShowAll] = useState(false)
   const [writing, setWriting] = useState(false)
 
   useEffect(() => {
+    if (preview) {
+      setState({ kind: 'loaded', reviews: [] })
+      return
+    }
     let cancelled = false
     setState({ kind: 'loading' })
     api.reviews(wash.id)
       .then((reviews) => { if (!cancelled) setState({ kind: 'loaded', reviews }) })
       .catch(() => { if (!cancelled) setState({ kind: 'failed' }) })
     return () => { cancelled = true }
-  }, [wash.id, attempt])
+  }, [wash.id, attempt, preview])
 
   const retry = useCallback(() => setAttempt((value) => value + 1), [])
   const reviews = state.kind === 'loaded' ? state.reviews : []
